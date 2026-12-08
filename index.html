@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ernestina Village | Apart hotel resort en Villa Carlos Paz</title>
+  <meta name="description" content="Apart hotel resort en Villa Carlos Paz, Córdoba: pileta con barra, hidromasaje climatizado, cancha de pádel, villa privada y vista a las sierras.">
+  <meta name="theme-color" content="#222B47">
+  <meta property="og:title" content="Ernestina Village, Villa Carlos Paz">
+  <meta property="og:description" content="Pileta con barra, hidromasaje climatizado, pádel y vista a las sierras.">
+  <meta property="og:image" content="img/22.jpeg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/isotipo-oscuro.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Source+Sans+3:wght@300;400;600;700&family=Cinzel:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    "name": "Ernestina Village",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Heine 100",
+      "addressLocality": "Villa Carlos Paz",
+      "addressRegion": "Córdoba",
+      "postalCode": "5152",
+      "addressCountry": "AR"
+    },
+    "sameAs": [
+      "https://www.instagram.com/ernestinavillage/",
+      "https://www.facebook.com/ernestinavillage"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="nav">
+    <a class="marca" href="#inicio">
+      <img src="img/isotipo-claro.png" alt="" width="52" height="33">
+      <span class="logotipo">
+        <svg viewBox="0 0 356 78" aria-hidden="true"><path d="M3 75L112 10L218 75M174 43L241 3L353 75"/></svg>
+        <span class="logotipo-nombre">Ernestina</span>
+        <span class="logotipo-village">Village</span>
+      </span>
+    </a>
+    <button class="nav-boton" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav id="menu" class="menu" aria-label="Secciones">
+      <a href="#alojamientos">Alojamientos</a>
+      <a href="#experiencias">Experiencias</a>
+      <a href="#day-pass">Day Pass</a>
+      <a href="#llegar">Ubicación</a>
+      <a href="#preguntas">Preguntas</a>
+      <a class="boton boton-ambar" href="#consulta">Reservar</a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- Portada -->
+    <section id="inicio" class="portada">
+      <!-- Con qué video arranca cada hueco. La rotación está en main.js (VIDEOS_PORTADA). -->
+      <div class="portada-videos" role="img" aria-label="Videos del complejo: la pileta, el parque, la barra y el atardecer">
+        <div class="portada-hueco"><video muted playsinline preload="none" poster="img/video/hero-pileta.jpg" data-clip="hero-pileta" aria-hidden="true"></video></div>
+        <div class="portada-hueco"><video muted playsinline preload="none" poster="img/video/barra.jpg" data-clip="barra" aria-hidden="true"></video></div>
+        <div class="portada-hueco"><video muted playsinline preload="none" poster="img/video/hero-atardecer.jpg" data-clip="hero-atardecer" aria-hidden="true"></video></div>
+      </div>
+      <button class="video-pausa" type="button">Pausar video</button>
+      <div class="portada-texto">
+        <h1>Tu próximo verano puede empezar acá</h1>
+        <p>Somos un apart hotel resort en Villa Carlos Paz. Vení a pasar unos días de pileta y relax frente a las sierras.</p>
+      </div>
+      <form class="reserva reserva-portada" data-reserva data-guia>
+        <label>Check-in<input type="date" name="llegada" required></label>
+        <label>Check-out<input type="date" name="salida" required></label>
+        <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <button class="boton boton-ambar" type="submit" aria-haspopup="dialog">Consultar</button>
+        <p class="reserva-error" role="alert"></p>
+      </form>
+      <svg class="trazo" viewBox="0 0 1440 140" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+        <path pathLength="1" d="M-10 104 L170 98 C250 94 345 36 300 22 C250 8 232 98 312 102 C390 106 420 46 492 48 C560 50 566 100 642 98 C760 94 860 40 990 56 C1100 70 1220 48 1450 18"/>
+      </svg>
+    </section>
+
+    <!-- Misión -->
+    <section class="seccion mision">
+      <div class="mision-texto">
+        <h2>Un trago sin salir de la pileta</h2>
+        <p>En el complejo hay un parque grande y una pileta con barra en el agua. Para dormir, tenés desde una suite para dos hasta una villa privada para siete.</p>
+        <p>Podés pasar el día al sol en las reposeras y quedarte a ver el atardecer desde la terraza.</p>
+        <a class="boton boton-oliva" data-whatsapp="¡Hola! Quería saber más sobre Ernestina Village." href="#consulta">Escribinos por WhatsApp</a>
+      </div>
+      <div class="mision-fotos">
+        <img src="img/22.jpeg" alt="La pileta con el isotipo en el fondo, la barra de paja y el hidromasaje" width="960" height="1280" loading="lazy">
+        <img src="img/16.jpeg" alt="El parque y la pileta con la luz de la mañana" width="1280" height="960" loading="lazy">
+      </div>
+    </section>
+
+    <!-- Alojamientos -->
+    <section id="alojamientos" class="seccion alojamientos">
+      <div class="encabezado">
+        <h2>Alojamientos</h2>
+        <p>Estas son las fechas que publicamos para enero de 2027. Confirmalas por WhatsApp, porque las fechas y los precios pueden cambiar.</p>
+      </div>
+      <div class="filtro" role="group" aria-label="Filtrar por cantidad de huéspedes">
+        <span>Cantidad de huéspedes</span>
+        <button type="button" data-personas="0" aria-pressed="true">Todos</button>
+        <button type="button" data-personas="2" aria-pressed="false">2</button>
+        <button type="button" data-personas="3" aria-pressed="false">3</button>
+        <button type="button" data-personas="4" aria-pressed="false">4</button>
+        <button type="button" data-personas="5" aria-pressed="false">5</button>
+        <button type="button" data-personas="6" aria-pressed="false">6</button>
+        <button type="button" data-personas="7" aria-pressed="false">7</button>
+      </div>
+      <p class="filtro-resultado" role="status"></p>
+      <div id="lista-alojamientos" class="tarjetas"></div>
+      <!-- Fotos y tarifas: main.js la despliega debajo de la fila de la tarjeta elegida. -->
+      <div class="ficha" id="ficha" role="region" aria-labelledby="ficha-titulo" hidden>
+        <div class="ficha-plegado">
+          <svg class="trazo" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path pathLength="1" d="M-10 46 C140 24 250 96 400 100 L590 98 C670 94 765 36 720 22 C670 8 652 98 732 102 C810 106 840 46 912 48 C980 50 986 100 1062 98 C1180 94 1300 40 1450 62"/>
+          </svg>
+          <div class="ficha-caja">
+            <div class="ficha-cabeza">
+              <h3 id="ficha-titulo" tabindex="-1"></h3>
+              <button type="button" class="ficha-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div class="ficha-columnas">
+              <div>
+                <div class="galeria">
+                  <ul class="galeria-pista" tabindex="0" aria-label="Fotos"></ul>
+                  <button type="button" data-foto="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                  <button type="button" data-foto="1" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                </div>
+                <p class="galeria-cuenta" aria-live="polite"></p>
+              </div>
+              <div class="ficha-cuerpo"></div>
+            </div>
+            <!-- Calendario: se despliega con "Consultar disponibilidad". -->
+            <div class="disp" id="disponibilidad" role="region" aria-label="Disponibilidad" hidden>
+              <div class="disp-plegado">
+                <svg class="trazo trazo-espejo" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path pathLength="1" d="M-10 104 L170 98 C250 94 345 36 300 22 C250 8 232 98 312 102 C390 106 420 46 492 48 C560 50 566 100 642 98 C760 94 860 40 990 56 C1100 70 1220 48 1450 18"/>
+                </svg>
+                <div class="disp-columnas">
+                  <div class="calendario">
+                    <div class="calendario-cabeza">
+                      <button type="button" data-mes="-1" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                      <h4 aria-live="polite"></h4>
+                      <button type="button" data-mes="1" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                    </div>
+                    <div class="calendario-dias"></div>
+                    <ul class="calendario-guia">
+                      <li class="libre">Disponible</li>
+                      <li class="consultar">A confirmar</li>
+                      <li class="ocupado">No disponible</li>
+                    </ul>
+                  </div>
+                  <div class="disp-resumen">
+                    <p class="disp-ayuda" role="status"></p>
+                    <label>Cantidad de huéspedes<select name="personas"></select></label>
+                    <div class="disp-resultado" aria-live="polite"></div>
+                    <button type="button" class="boton boton-ambar disp-enviar">Enviar por WhatsApp</button>
+                    <button type="button" class="guia-enlace disp-borrar">Borrar fechas</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Línea del isotipo entre secciones (rulo a la derecha) -->
+    <div class="costura" aria-hidden="true">
+      <svg class="trazo trazo-espejo" viewBox="0 0 1440 140" preserveAspectRatio="xMinYMid slice">
+        <path pathLength="1" d="M-10 104 L170 98 C250 94 345 36 300 22 C250 8 232 98 312 102 C390 106 420 46 492 48 C560 50 566 100 642 98 C760 94 860 40 990 56 C1100 70 1220 48 1450 18"/>
+      </svg>
+    </div>
+
+    <!-- Experiencias -->
+    <section id="experiencias" class="seccion experiencias">
+      <div class="encabezado">
+        <h2>Qué vas a encontrar</h2>
+      </div>
+      <div id="lista-experiencias" class="mosaico"></div>
+      <div class="servicios">
+        <h3>Instalaciones y servicios</h3>
+        <ul>
+          <li>Pileta de dos niveles (30 y 140 cm)</li>
+          <li>Hidromasaje climatizado con energía solar</li>
+          <li>Barra de tragos y licuados</li>
+          <li>Cancha de pádel</li>
+          <li>Quincho con asadores para 40 personas</li>
+          <li>Sala de juegos: pool, metegol, tenis de mesa y juegos para niños</li>
+          <li>Predio amplio con naturaleza autóctona</li>
+          <li>Minimercado</li>
+          <li>Estacionamiento cubierto, un vehículo por cabaña</li>
+          <li>Ropa de cama y toallas</li>
+          <li>Limpieza cada 3 días</li>
+          <li>Wifi</li>
+          <li>TV en el comedor de cada cabaña</li>
+          <li>Practicuna, silla de bebé y bañadera si las necesitás</li>
+          <li>Servicio médico de urgencia</li>
+          <li>Animación, zumba y recreación en verano</li>
+          <li>Acepta mascotas</li>
+          <li>Masajes y profesor de pádel, con costo aparte</li>
+        </ul>
+      </div>
+    </section>
+
+<!-- Reels de Instagram y comentarios -->
+    <section class="seccion instagram">
+      <h2>En nuestro Instagram</h2>
+      <p>Mirá nuestros reels acá mismo. Los momentos de quienes nos visitaron están en la historia destacada «nos visitaron».</p>
+      <div class="carrusel">
+        <ul id="lista-reels" class="carrusel-pista" aria-label="Reels de Instagram"></ul>
+        <div class="carrusel-flechas">
+          <button type="button" data-paso="-1" aria-label="Reels anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" data-paso="1" aria-label="Reels siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <a class="boton boton-linea" href="https://www.instagram.com/ernestinavillage/" target="_blank" rel="noopener">Ver en Instagram</a>
+      <p class="pendiente">Pendiente para publicar: comentarios de los huéspedes, con su autorización.</p>
+    </section>
+
+    <!-- Servicios a pedido -->
+    <section id="day-pass" class="seccion daypass">
+      <figure class="daypass-foto">
+        <img src="img/brindis-pileta.jpg" alt="Dos personas brindando desde la pileta" width="720" height="960" loading="lazy">
+      </figure>
+      <div class="daypass-detalle">
+        <h2 class="cinta">Day Pass</h2>
+        <p class="daypass-bajada">Un día para disfrutar, relajarte y desconectar, aunque no te alojes.</p>
+        <ul class="daypass-incluye">
+          <li>Pileta</li>
+          <li>Hidromasaje climatizado (solar)</li>
+          <li>Espacios verdes</li>
+          <li>Cancha de pádel</li>
+          <li>1 snack y 1 trago</li>
+        </ul>
+        <dl class="precios">
+          <div><dt>Adultos</dt><dd>$39.900</dd></div>
+          <div><dt>Menores de 6 a 11 años</dt><dd>$27.900</dd></div>
+        </dl>
+        <p>Todos los días de 10 a 19 h, con reserva previa.</p>
+        <a class="boton boton-oliva" data-whatsapp="¡Hola! Quería reservar un Day Pass." href="#consulta">Reservar Day Pass</a>
+      </div>
+    </section>
+
+    <section class="seccion pedido">
+      <div class="encabezado">
+        <h2>También en Ernestina</h2>
+      </div>
+      <div id="lista-pedido" class="pedido-lista"></div>
+    </section>
+
+    
+
+    <!-- Cómo llegar -->
+    <section id="llegar" class="seccion llegar">
+      <div>
+        <h2>Ubicación</h2>
+        <p class="direccion">Heine 100, Villa Carlos Paz (5152), Córdoba</p>
+        <p>Elegí desde dónde salís y se abre el recorrido en Google Maps.</p>
+        <div class="botones">
+          <a class="boton boton-linea" href="https://www.google.com/maps/dir/?api=1&amp;origin=C%C3%B3rdoba+Capital&amp;destination=Heine+100,+Villa+Carlos+Paz" target="_blank" rel="noopener">Desde Córdoba capital</a>
+          <a class="boton boton-linea" href="https://www.google.com/maps/dir/?api=1&amp;origin=Centro,+Villa+Carlos+Paz&amp;destination=Heine+100,+Villa+Carlos+Paz" target="_blank" rel="noopener">Desde el centro de Carlos Paz</a>
+        </div>
+      </div>
+      <iframe title="Mapa de Ernestina Village" src="https://www.google.com/maps?q=Heine+100,+Villa+Carlos+Paz,+C%C3%B3rdoba&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </section>
+
+    <!-- Línea del isotipo (rulo a la izquierda) -->
+    <div class="costura" aria-hidden="true">
+      <svg class="trazo" viewBox="0 0 1440 140" preserveAspectRatio="xMinYMid slice">
+        <path pathLength="1" d="M-10 104 L170 98 C250 94 345 36 300 22 C250 8 232 98 312 102 C390 106 420 46 492 48 C560 50 566 100 642 98 C760 94 860 40 990 56 C1100 70 1220 48 1450 18"/>
+      </svg>
+    </div>
+
+    <!-- Consulta -->
+    <section id="consulta" class="seccion consulta">
+      <div class="encabezado">
+        <h2>Consultanos por precios y reservas</h2>
+        <p>Poné las fechas y la cantidad de huéspedes. El mensaje se arma solo y lo mandás por WhatsApp.</p>
+      </div>
+      <form class="reserva reserva-completa" data-reserva>
+        <label class="ancho">Nombre<input type="text" name="nombre" autocomplete="name" maxlength="80"></label>
+        <label>Check-in<input type="date" name="llegada" required></label>
+        <label>Check-out<input type="date" name="salida" required></label>
+        <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="ancho">Alojamiento<select name="alojamiento"><option value="">Todavía no sé</option></select></label>
+        <label class="ancho">¿Algo más que quieras contarnos?<textarea name="comentario" rows="3" maxlength="500" placeholder="Por ejemplo, las edades de los menores"></textarea></label>
+        <button class="boton boton-ambar" type="submit">Consultar por WhatsApp</button>
+        <p class="reserva-error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Preguntas frecuentes -->
+    <section id="preguntas" class="seccion preguntas">
+      <h2>Preguntas frecuentes</h2>
+      <div>
+        <details>
+          <summary>¿Cómo reservo?</summary>
+          <p>Tocá «Consultar» y respondé las preguntas para ver qué alojamiento te conviene. Después nos mandás las respuestas por WhatsApp y te confirmamos el precio y la disponibilidad.</p>
+        </details>
+        <details>
+          <summary>¿Puedo ir solo por el día?</summary>
+          <p>Sí, con el Day Pass. Es todos los días de 10 a 19 h y hay que reservar antes.</p>
+        </details>
+        <details>
+          <summary>¿Dónde están?</summary>
+          <p>En Heine 100, Villa Carlos Paz, Córdoba.</p>
+        </details>
+        <details>
+          <summary>¿A qué hora son el check-in y el check-out?</summary>
+          <p class="pendiente">A confirmar con el complejo.</p>
+        </details>
+        <details>
+          <summary>¿Qué incluye la estadía?</summary>
+          <p>Ropa de cama y toallas, limpieza cada 3 días, wifi, estacionamiento cubierto y el uso de las instalaciones. Los masajes y el profesor de pádel se pagan aparte.</p>
+        </details>
+        <details>
+          <summary>¿Se admiten mascotas?</summary>
+          <p>Sí, se admiten mascotas.</p>
+        </details>
+        <details>
+          <summary>¿Hay un mínimo de noches?</summary>
+          <p>Sí, para todos los alojamientos: 2 noches en diciembre, 4 en enero y febrero y 5 en carnaval. Si queda un hueco más corto entre dos reservas, ese se puede alquilar por menos noches. Consultanos.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Línea del isotipo (rulo al centro, sobre el logo del pie) -->
+  <div class="costura" aria-hidden="true">
+    <svg class="trazo" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMid slice">
+      <path pathLength="1" d="M-10 46 C140 24 250 96 400 100 L590 98 C670 94 765 36 720 22 C670 8 652 98 732 102 C810 106 840 46 912 48 C980 50 986 100 1062 98 C1180 94 1300 40 1450 62"/>
+    </svg>
+  </div>
+
+  <footer class="pie">
+    <img src="img/isotipo-claro.png" alt="" width="120" height="76" loading="lazy">
+    <p class="logotipo logotipo-pie">
+      <svg viewBox="0 0 356 78" aria-hidden="true"><path d="M3 75L112 10L218 75M174 43L241 3L353 75"/></svg>
+      <span class="logotipo-nombre">Ernestina</span>
+      <span class="logotipo-village">Village</span>
+      <small>Apart hotel resort</small>
+    </p>
+    <address>Heine 100, Villa Carlos Paz, Córdoba</address>
+    <ul>
+      <li><a href="https://www.instagram.com/ernestinavillage/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.facebook.com/ernestinavillage" target="_blank" rel="noopener">Facebook</a></li>
+      <li><a data-whatsapp="¡Hola! Quería hacer una consulta." href="#consulta">WhatsApp 3541 22-6905</a></li>
+    </ul>
+  </footer>
+
+  <!-- Barra de reserva fija -->
+  <div class="barra" inert>
+    <form class="reserva reserva-barra" data-reserva data-guia>
+      <label>Check-in<input type="date" name="llegada" required></label>
+      <label>Check-out<input type="date" name="salida" required></label>
+      <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+      <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <button class="boton boton-ambar" type="submit">Consultar</button>
+      <p class="reserva-error" role="alert"></p>
+    </form>
+    <a class="boton boton-ambar barra-movil" href="#consulta" data-guia-abrir aria-haspopup="dialog">Consultar disponibilidad</a>
+  </div>
+
+  <!-- Guía para elegir alojamiento (main.js) -->
+  <dialog class="guia" aria-label="Elegí tu alojamiento">
+    <div class="guia-caja">
+      <div class="guia-cabeza">
+        <p class="guia-paso" aria-live="polite">Pregunta 1 de 3</p>
+        <span class="guia-barra" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button type="button" class="guia-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+
+      <section class="guia-pregunta">
+        <h2 tabindex="-1">Cantidad de huéspedes</h2>
+        <div class="guia-opciones" data-campo="personas">
+          <button type="button" value="2">1 o 2</button>
+          <button type="button" value="3">3</button>
+          <button type="button" value="4">4</button>
+          <button type="button" value="5">5</button>
+          <button type="button" value="6">6</button>
+          <button type="button" value="7">7</button>
+          <button type="button" value="8">Más de 7</button>
+        </div>
+      </section>
+
+      <section class="guia-pregunta" hidden>
+        <h2 tabindex="-1">Fechas de tu estadía</h2>
+        <form class="reserva guia-fechas" novalidate>
+          <label>Check-in<input type="date" name="llegada"></label>
+          <label>Check-out<input type="date" name="salida"></label>
+          <p class="reserva-error" role="alert"></p>
+          <button class="boton boton-oliva" type="submit">Seguir</button>
+          <button class="guia-enlace" type="button" data-sin-fechas>Todavía no tengo fechas</button>
+        </form>
+      </section>
+
+      <section class="guia-pregunta" hidden>
+        <h2 tabindex="-1">Preferencia de alojamiento</h2>
+        <div class="guia-opciones" data-campo="preferencia">
+          <button type="button" value="justo">Lo justo para el grupo</button>
+          <button type="button" value="espacio">Tener más lugar</button>
+          <button type="button" value="villa">Una villa privada</button>
+        </div>
+      </section>
+
+      <section class="guia-resultado" hidden></section>
+
+      <button type="button" class="guia-enlace guia-volver" hidden>Volver</button>
+    </div>
+  </dialog>
+
+  <!-- Visor de las fotos de "Qué vas a encontrar" (main.js) -->
+  <dialog class="visor" aria-labelledby="visor-titulo">
+    <div class="guia-caja">
+      <div class="guia-cabeza">
+        <h2 id="visor-titulo" tabindex="-1"></h2>
+        <button type="button" class="guia-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="galeria">
+        <ul class="galeria-pista" tabindex="0" aria-label="Fotos"></ul>
+        <button type="button" data-foto="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-foto="1" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="visor-texto"></p>
+      <p class="galeria-cuenta" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <p class="aviso" role="status"></p>
+
+  <script src="main.js"></script>
+</body>
+</html>
