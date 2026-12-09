@@ -91,12 +91,12 @@ a { color: inherit; }
   color: var(--papel);
 }
 .marca { display: flex; align-items: center; gap: .8rem; min-width: 0; text-decoration: none; }
-/* Logotipo del flyer: las sierras, ERNESTINA y VILLAGE entre dos rayas. Todo escala con font-size. */
+/* Logotipo del flyer: ERNESTINA y VILLAGE entre dos rayas. Todo escala con font-size. */
 .logotipo { display: inline-flex; flex-direction: column; align-items: center; min-width: 0; font-size: 1.3rem; line-height: 1; text-transform: uppercase; }
-.logotipo svg { width: 3.1em; height: auto; fill: none; stroke: currentColor; stroke-width: 6; }
-.logotipo-nombre { margin-top: .1em; padding-left: .14em; font: 400 1em/1.15 "Cinzel", var(--display); letter-spacing: .14em; }
+.logotipo-nombre { padding-left: .14em; font: 400 1em/1.15 "Cinzel", var(--display); letter-spacing: .14em; }
 .logotipo-village { display: flex; align-items: center; align-self: stretch; gap: .6em; font: 300 .56em/1.35 var(--texto); letter-spacing: .36em; }
 .logotipo-village::before, .logotipo-village::after { content: ""; flex: 1; height: 1px; background: currentColor; }
+.nav .logotipo { padding-block: .39em; } /* La barra conserva su alto: la portada y los saltos a cada sección lo dan por hecho. */
 .menu { display: flex; align-items: center; gap: 1.6rem; }
 .menu a:not(.boton) { text-decoration: none; padding: .4rem 0; border-bottom: 2px solid transparent; }
 .menu .boton { min-height: 2.5rem; }
