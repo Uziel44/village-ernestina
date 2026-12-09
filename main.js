@@ -337,7 +337,6 @@ function pintarAlojamientos() {
       crear("div", { className: "capsula" }, crear("h3", { textContent: a.nombre })),
       crear("p", { className: "tarjeta-precio" }, "Desde ", crear("strong", { textContent: pesos.format(desdeCuanto(a)) }), " por noche"),
       crear("ul", { className: "rasgos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: texto }), ...(lectura ? [crear("span", { className: "solo-lectores", textContent: ` ${lectura}` })] : [])))),
-      crear("p", { className: "fechas" }, icono("calendar"), crear("span", { textContent: fechasCortas(a) })),
       crear("div", { className: "tarjeta-botones" }, ver)
     );
     tarjeta.dataset.capacidad = a.capacidad;
