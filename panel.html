@@ -36,7 +36,7 @@
     <section class="acceso" data-acceso aria-labelledby="acceso-titulo">
       <form class="acceso-caja" data-form novalidate>
         <h1 id="acceso-titulo">Panel de Ernestina Village</h1>
-        <p>Ingresá con tu usuario y contraseña para ver cómo se usa la web y cambiar sus fotos.</p>
+        <p>Ingresá con tu usuario y contraseña para ver cómo se usa la web y cambiar sus fotos, precios y fechas.</p>
         <label for="usuario">Usuario</label>
         <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
         <label for="clave">Contraseña</label>
@@ -54,6 +54,8 @@
       <div class="pestanas-caja">
         <div class="pestanas" role="tablist" aria-label="Secciones del panel">
           <button class="pestana" type="button" role="tab" id="pest-metricas" aria-selected="true" aria-controls="vista-metricas" data-pestana="metricas">Métricas</button>
+          <button class="pestana" type="button" role="tab" id="pest-disponibilidad" aria-selected="false" aria-controls="vista-disponibilidad" data-pestana="disponibilidad" tabindex="-1">Disponibilidad</button>
+          <button class="pestana" type="button" role="tab" id="pest-precios" aria-selected="false" aria-controls="vista-precios" data-pestana="precios" tabindex="-1">Precios</button>
           <button class="pestana" type="button" role="tab" id="pest-alojamientos" aria-selected="false" aria-controls="vista-alojamientos" data-pestana="alojamientos" tabindex="-1">Alojamientos</button>
           <button class="pestana" type="button" role="tab" id="pest-experiencias" aria-selected="false" aria-controls="vista-experiencias" data-pestana="experiencias" tabindex="-1">Experiencias</button>
         </div>
@@ -75,6 +77,32 @@
       <p class="aviso-panel" role="status" data-estado></p>
       <div data-cuerpo></div>
     </div>
+
+    <!-- Días libres y ocupados de cada alojamiento (panel-precios.js) -->
+    <section class="tablero" id="vista-disponibilidad" role="tabpanel" aria-labelledby="pest-disponibilidad" data-vista="disponibilidad" hidden>
+      <div class="tablero-cabeza">
+        <div>
+          <h1>Disponibilidad</h1>
+          <p>Elegí el alojamiento y marcá los días que están alquilados. Cada día es una noche. La web muestra lo que guardes, sin esperar un deploy.</p>
+        </div>
+        <div class="tablero-acciones"><button class="boton boton-oliva" type="button" data-guardar>Guardar cambios</button></div>
+      </div>
+      <p class="aviso-panel" role="status" data-estado></p>
+      <div data-lista></div>
+    </section>
+
+    <!-- Precios por noche y temporadas (panel-precios.js) -->
+    <section class="tablero" id="vista-precios" role="tabpanel" aria-labelledby="pest-precios" data-vista="precios" hidden>
+      <div class="tablero-cabeza">
+        <div>
+          <h1>Precios y temporadas</h1>
+          <p>Precio por noche de cada alojamiento en cada temporada. Podés agregar temporadas nuevas (marzo, Semana Santa, invierno) y sacar las que ya pasaron.</p>
+        </div>
+        <div class="tablero-acciones"><button class="boton boton-oliva" type="button" data-guardar>Guardar cambios</button></div>
+      </div>
+      <p class="aviso-panel" role="status" data-estado></p>
+      <div data-lista></div>
+    </section>
 
     <!-- Fotos de cada alojamiento (panel-contenido.js) -->
     <section class="tablero" id="vista-alojamientos" role="tabpanel" aria-labelledby="pest-alojamientos" data-vista="alojamientos" hidden>
@@ -140,5 +168,6 @@
 
   <script src="panel.js"></script>
   <script src="panel-contenido.js"></script>
+  <script src="panel-precios.js"></script>
 </body>
 </html>

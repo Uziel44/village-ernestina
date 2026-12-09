@@ -491,7 +491,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 
 .servicios { margin-top: 2.5rem; }
 .servicios h3 { margin-bottom: 1rem; font-size: 1.6rem; }
-.consulta-enlace { margin-left: .25rem; font-weight: 600; color: var(--ambar); white-space: nowrap; }
+.consulta-enlace { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: .25rem; padding-inline: .25rem; font-weight: 600; color: var(--oliva); text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
 .servicios .ico { margin-top: .15rem; color: var(--ambar); }
 .servicios ul { margin: 0; padding: 0; list-style: none; columns: 3 16rem; column-gap: 2.5rem; }
 .servicios li { break-inside: avoid; display: flex; align-items: flex-start; gap: .75rem; padding: .55rem 0; border-top: 1px solid rgb(251 248 242 / .22); }
@@ -815,8 +815,8 @@ html:has(.guia[open], .visor[open]) { overflow: hidden; }
   .portada > .trazo { height: 5rem; bottom: -2.5rem; }
   .reserva-portada { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .5rem; margin-bottom: 2rem; padding: .6rem .65rem .65rem; border-radius: 18px; }
   .reserva-portada label, .reserva-portada label:has([type="date"]) { grid-column: auto; gap: .1rem; font-size: .8rem; }
-  .reserva-portada input, .reserva-portada select { min-height: 2.25rem; padding: .2rem .4rem; }
-  .reserva-portada .boton { min-height: 2.5rem; padding-block: .35rem; }
+  .reserva-portada input, .reserva-portada select { min-height: 2.75rem; padding: .2rem .4rem; }
+  .reserva-portada .boton { min-height: 2.75rem; padding-block: .35rem; }
 }
 
 @media (max-width: 350px) {

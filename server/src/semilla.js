@@ -25,4 +25,25 @@ const EXPERIENCIAS = [
   { id: 'cancha-de-padel', title: 'Cancha de pádel', text: 'Jugás con las sierras de fondo.', image: '/img/03.jpeg' },
 ];
 
-module.exports = { ALOJAMIENTOS, EXPERIENCIAS };
+// Precios por noche (pesos), temporadas y días libres, tal como estaban en main.js.
+// "libres": tramos [desde, hasta]: libre desde la noche "desde" hasta la mañana "hasta"; "" = sigue libre hasta el final del rango publicado.
+const t = (diciembre, verano, carnaval) => ({ diciembre, verano, carnaval });
+const PRECIOS = {
+  publicado: { desde: '2027-01-01', hasta: '2027-01-31' },
+  temporadas: [
+    { clave: 'diciembre', nombre: 'Diciembre', desde: '2026-12-01', hasta: '2026-12-31', minimo: 2 },
+    { clave: 'verano', nombre: 'Enero y febrero', desde: '2027-01-01', hasta: '2027-02-28', minimo: 4 },
+    { clave: 'carnaval', nombre: 'Carnaval (5 al 9 de febrero)', desde: '2027-02-05', hasta: '2027-02-09', minimo: 5 },
+  ],
+  alojamientos: {
+    'departamento-de-2-dormitorios': { tarifas: t(150000, 180000, 200000), libres: [['2027-01-20', '2027-01-23']] },
+    'duplex-para-4': { tarifas: t(160000, 220000, 240000), libres: [['2027-01-19', '2027-01-21']] },
+    'duplex-con-parrilla': { tarifas: t(170000, 250000, 270000), libres: [['2027-01-03', '2027-01-07'], ['2027-01-17', '2027-01-21'], ['2027-01-25', '']] },
+    'duplex-para-7': { tarifas: t(190000, 280000, 300000), libres: [] },
+    'departamento-de-1-dormitorio': { tarifas: t(130000, 165000, 185000), libres: [['2027-01-02', '2027-01-06'], ['2027-01-24', '2027-01-26'], ['2027-01-30', '']] },
+    'suite': { tarifas: t(110000, 130000, 150000), libres: [['2027-01-09', '']] },
+    'villa-privada': { tarifas: t(280000, 350000, 380000), libres: [['2027-01-02', '2027-01-13'], ['2027-01-19', '2027-01-23'], ['2027-01-30', '']] },
+  },
+};
+
+module.exports = { ALOJAMIENTOS, EXPERIENCIAS, PRECIOS };

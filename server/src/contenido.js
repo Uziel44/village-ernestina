@@ -20,6 +20,11 @@ const SUELTA_MS = 3600 * 1000;                       // una foto subida que nadi
 const ESTATICA = /^\/img\/(?:alojamientos\/)?[\w.-]{1,120}\.(?:jpe?g|png|webp)$/i;
 const SUBIDA = /^\/api\/fotos\/([a-f0-9]{32}\.(?:jpg|png|webp))$/;
 const ARCHIVO = /^[a-f0-9]{32}\.(?:jpg|png|webp)$/;
+const MAX_TEMPORADAS = 12;
+const MAX_TRAMOS = 40;
+const MAX_PRECIO = 100000000;
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const CLAVE_TEMPORADA = /^[a-z0-9-]{1,30}$/;
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 class ContenidoError extends Error {
@@ -42,6 +47,60 @@ function limpiarTexto(valor, max, campo, queEs) {
   const t = valor.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (t.length > max) throw invalido(`${queEs} puede tener hasta ${max} letras.`, campo);
   return t;
+}
+
+/* ---------- Precios, temporadas y días libres ---------- */
+const fechaValida = f => {
+  if (typeof f !== 'string' || !FECHA.test(f)) return false;
+  const d = new Date(`${f}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === f;
+};
+
+function validarPrecios(c) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) throw invalido('El cuerpo tiene que ser un objeto JSON.');
+  const pub = c.publicado;
+  if (!pub || !fechaValida(pub.desde) || !fechaValida(pub.hasta) || pub.desde > pub.hasta) throw invalido('El rango de fechas publicado no es válido: «hasta» no puede ser antes que «desde».', 'publicado');
+  if (!Array.isArray(c.temporadas) || !c.temporadas.length) throw invalido('Tiene que haber al menos una temporada.', 'temporadas');
+  if (c.temporadas.length > MAX_TEMPORADAS) throw invalido(`Puede haber hasta ${MAX_TEMPORADAS} temporadas.`, 'temporadas');
+  const claves = new Set();
+  const temporadas = c.temporadas.map((t, i) => {
+    if (!t || typeof t !== 'object') throw invalido('Una temporada no es válida.', 'temporadas');
+    if (typeof t.clave !== 'string' || !CLAVE_TEMPORADA.test(t.clave) || claves.has(t.clave)) throw invalido('Una temporada tiene un identificador repetido o inválido.', 'temporadas');
+    claves.add(t.clave);
+    const nombre = limpiarTexto(t.nombre, 40, 'temporadas', 'El nombre de la temporada');
+    if (!nombre) throw invalido(`Escribí el nombre de la temporada ${i + 1}.`, 'temporadas');
+    if (!fechaValida(t.desde) || !fechaValida(t.hasta)) throw invalido(`Las fechas de «${nombre}» no son válidas.`, 'temporadas');
+    if (t.desde > t.hasta) throw invalido(`En «${nombre}», «hasta» no puede ser antes que «desde».`, 'temporadas');
+    if (!Number.isInteger(t.minimo) || t.minimo < 1 || t.minimo > 60) throw invalido(`El mínimo de noches de «${nombre}» tiene que ser un número entero entre 1 y 60.`, 'temporadas');
+    return { clave: t.clave, nombre, desde: t.desde, hasta: t.hasta, minimo: t.minimo };
+  });
+  const ids = Object.keys(SEMILLA.ALOJAMIENTOS);
+  const recibidos = c.alojamientos && typeof c.alojamientos === 'object' ? Object.keys(c.alojamientos) : [];
+  if (recibidos.length !== ids.length || !ids.every(id => Object.hasOwn(c.alojamientos, id))) throw invalido('Faltan alojamientos, o hay alguno que no existe.', 'alojamientos');
+  const alojamientos = {};
+  for (const id of ids) {
+    const a = c.alojamientos[id];
+    const tarifas = {};
+    for (const { clave, nombre } of temporadas) {
+      const v = a && a.tarifas && a.tarifas[clave];
+      if (!Number.isInteger(v) || v < 1 || v > MAX_PRECIO) throw invalido(`El precio de «${nombre}» tiene que ser un número entero mayor que 0.`, 'tarifas');
+      tarifas[clave] = v;
+    }
+    const libres = a && a.libres;
+    if (!Array.isArray(libres) || libres.length > MAX_TRAMOS) throw invalido(`Cada alojamiento puede tener hasta ${MAX_TRAMOS} tramos libres.`, 'libres');
+    let anterior = '';
+    const limpias = libres.map((tramo, i) => {
+      if (!Array.isArray(tramo) || tramo.length !== 2 || !fechaValida(tramo[0]) || !(tramo[1] === '' || fechaValida(tramo[1]))) throw invalido('Un tramo libre tiene fechas inválidas.', 'libres');
+      const [desde, hasta] = tramo;
+      if (hasta === '' && i !== libres.length - 1) throw invalido('Solo el último tramo puede quedar abierto («desde el…»).', 'libres');
+      if (hasta !== '' && hasta <= desde) throw invalido('En un tramo libre, «hasta» tiene que ser después de «desde».', 'libres');
+      if (anterior && desde < anterior) throw invalido('Los tramos libres no pueden pisarse y tienen que ir en orden.', 'libres');
+      anterior = hasta;
+      return [desde, hasta];
+    });
+    alojamientos[id] = { tarifas, libres: limpias };
+  }
+  return { publicado: { desde: pub.desde, hasta: pub.hasta }, temporadas, alojamientos };
 }
 
 function crearContenidoStore({ dir }) {
@@ -67,7 +126,8 @@ function crearContenidoStore({ dir }) {
       const mias = g.alojamientos && g.alojamientos[id];
       alojamientos[id] = Array.isArray(mias) && mias.length ? [...mias] : [...SEMILLA.ALOJAMIENTOS[id]];
     }
-    return { alojamientos, experiencias };
+    const precios = g.precios ? g.precios : JSON.parse(JSON.stringify(SEMILLA.PRECIOS));
+    return { alojamientos, experiencias, precios };
   };
 
   const existe = async nombre => { try { await fs.access(path.join(carpetaFotos, nombre)); return true; } catch (_) { return false; } };
@@ -177,6 +237,14 @@ function crearContenidoStore({ dir }) {
         await guardar(estado);
       }
       return estado;
+    }),
+
+    ponerPrecios: cuerpo => enCola(async () => {
+      const precios = validarPrecios(cuerpo);
+      const estado = await cargar();
+      estado.precios = precios;
+      await guardar(estado);
+      return precios;
     }),
 
     /* Guarda una foto (el panel ya la achicó). Solo JPG, PNG o WebP según su contenido real. Devuelve la URL pública. */

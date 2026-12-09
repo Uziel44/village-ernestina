@@ -29,6 +29,24 @@
     return b;
   };
 
+  const ICONOS = {
+    papelera: "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
+    estrella: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+  };
+  const icono = (nombre, texto, clase, alHacer, etiqueta, visible) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "icono");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ICONOS[nombre]);
+    svg.append(path);
+    if (!alHacer) return svg;
+    const b = boton("", clase, alHacer, etiqueta);
+    b.title = texto;
+    b.append(svg);
+    if (visible) b.append(crear("span", "", visible));
+    return b;
+  };
+
   /* ---------- API ---------- */
   class ErrorApi extends Error {}
   const MENSAJES = {
@@ -128,14 +146,13 @@
     // Miniaturas
     const tira = crear("ul", "aloj-fotos");
     fotos.forEach((url, i) => {
-      const miniatura = Object.assign(crear("img"), { src: url, alt: "", loading: "lazy" });
-      const acciones = crear("div", "aloj-acciones");
-      if (i > 0) acciones.append(boton("Usar de perfil", "boton-linea", () => guardarLista([url, ...fotos.filter((f) => f !== url)], "Cambiando la foto de perfil…"), `Usar la foto ${i + 1} de ${nombre} como perfil`));
-      const quitar = boton("Eliminar", "boton-linea boton-quitar", () => confirmarQuitar(url), `Eliminar la foto ${i + 1} de ${nombre}`);
+      const miniatura = Object.assign(crear("img"), { src: url, alt: `Foto ${i + 1} de ${nombre}`, loading: "lazy" });
+      const quitar = icono("papelera", "Eliminar esta foto", "boton-icono boton-icono-quitar", () => confirmarQuitar(url), `Eliminar la foto ${i + 1} de ${nombre}`);
       if (fotos.length === 1) { quitar.disabled = true; quitar.title = "Tiene que quedar al menos una foto."; }
-      acciones.append(quitar);
-      const li = crear("li", i === 0 ? "es-perfil" : "", miniatura, i === 0 ? crear("span", "aloj-chip", "Perfil") : "", acciones);
-      tira.append(li);
+      const pie = i === 0
+        ? crear("span", "aloj-chip", icono("estrella"), "Foto de perfil")
+        : icono("estrella", "Usar de perfil", "boton-icono boton-icono-perfil", () => guardarLista([url, ...fotos.filter((f) => f !== url)], "Cambiando la foto de perfil…"), `Usar la foto ${i + 1} de ${nombre} como perfil`, "Usar de perfil");
+      tira.append(crear("li", i === 0 ? "es-perfil" : "", miniatura, quitar, pie));
     });
 
     // Eliminar: pide confirmación en un cuadro aparte
@@ -187,7 +204,27 @@
 
   const pintarAloj = () => {
     const nombres = sesion.alojamientos;
-    listaAloj.replaceChildren(...Object.keys(nombres).map((id) => tarjetaAloj(id, nombres[id], datos.alojamientos[id] || [])));
+    const ids = Object.keys(nombres);
+    // Índice: todos los tipos de alojamiento, con su foto de perfil; al tocar uno se baja a su tarjeta
+    const indice = crear("nav", "aloj-indice");
+    indice.setAttribute("aria-label", "Tipos de alojamiento");
+    for (const id of ids) {
+      const fotos = datos.alojamientos[id] || [];
+      const b = crear("button", "aloj-indice-item",
+        Object.assign(crear("img"), { src: fotos[0] || "", alt: "", loading: "lazy" }),
+        crear("span", "aloj-indice-nombre", nombres[id]),
+        crear("span", "aloj-indice-cuenta", `${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}`));
+      b.type = "button";
+      b.addEventListener("click", () => {
+        const t = [...listaAloj.querySelectorAll(".aloj")].find((a) => a.dataset.id === id);
+        if (!t) return;
+        t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        t.classList.add("destacada");
+        setTimeout(() => t.classList.remove("destacada"), 1600);
+      });
+      indice.append(b);
+    }
+    listaAloj.replaceChildren(indice, ...ids.map((id) => tarjetaAloj(id, nombres[id], datos.alojamientos[id] || [])));
   };
 
   /* =====================================================================

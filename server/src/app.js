@@ -102,6 +102,7 @@ function crearApp({ metricas, contenido, config }) {
       app.put('/api/admin/alojamientos/:id/fotos', requiereLogin, ruta(async (req, res) => {
         res.json({ fotos: await contenido.ponerFotos(req.params.id, (req.body || {}).fotos) });
       }));
+      app.put('/api/admin/precios', requiereLogin, ruta(async (req, res) => res.json(await contenido.ponerPrecios(req.body))));
       app.post('/api/admin/experiencias', requiereLogin, ruta(async (req, res) => res.status(201).json(await contenido.crearExperiencia(req.body))));
       app.put('/api/admin/experiencias/:id', requiereLogin, ruta(async (req, res) => res.json(await contenido.actualizarExperiencia(req.params.id, req.body))));
       app.delete('/api/admin/experiencias/:id', requiereLogin, ruta(async (req, res) => { await contenido.eliminarExperiencia(req.params.id); res.status(204).end(); }));

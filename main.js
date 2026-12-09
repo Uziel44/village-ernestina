@@ -9,7 +9,7 @@ const CONTACTO = {
 };
 
 // Alojamientos, según los audios y fotos que mandó el complejo.
-// "fechas" es lo publicado en Instagram para enero de 2027; "libres" es lo mismo para que la guía compare ([desde, hasta]).
+// "libres" son los días libres publicados ([desde, hasta]; "" = sigue libre hasta el final del rango). Se pueden cambiar desde el panel.
 // "tarifas": valor por noche en pesos, sin puntos. "fotos": archivos de img/alojamientos/ (la primera es la de la tarjeta).
 const PUBLICADO = { desde: "2027-01-01", hasta: "2027-01-31" };
 
@@ -29,7 +29,6 @@ const ALOJAMIENTOS = [
     detalle: "Hasta 3 huéspedes",
     descripcion: "En planta baja, con dos dormitorios (uno con cama doble y otro con cama individual), un baño y living comedor con cocina a anafe.",
     tarifas: { diciembre: 150000, verano: 180000, carnaval: 200000 },
-    fechas: ["Del 20 al 23 de enero"],
     libres: [["2027-01-20", "2027-01-23"]],
     fotos: ["12-2", "11-1", "11-2", "14-1", "14-2", "10-1", "13-1"],
     posicion: "50% 72%",
@@ -42,7 +41,6 @@ const ALOJAMIENTOS = [
     detalle: "Hasta 4 huéspedes",
     descripcion: "Abajo, living comedor y cocina a anafe. Arriba, un baño y dos dormitorios: uno con cama doble y otro con dos individuales que se pueden juntar. Tiene balcón con vista.",
     tarifas: { diciembre: 160000, verano: 220000, carnaval: 240000 },
-    fechas: ["Del 19 al 21 de enero"],
     libres: [["2027-01-19", "2027-01-21"]],
     fotos: ["22-1", "24-1", "23-1", "20-1", "21-2", "21-3", "29-2", "29-1"],
   },
@@ -54,7 +52,6 @@ const ALOJAMIENTOS = [
     detalle: "Hasta 5 huéspedes",
     descripcion: "Abajo, living comedor, cocina a anafe y un baño. Arriba, dos dormitorios y otro baño. Tiene balcón y parrilla propia.",
     tarifas: { diciembre: 170000, verano: 250000, carnaval: 270000 },
-    fechas: ["Del 3 al 7 de enero", "Del 17 al 21 de enero", "Desde el 25 de enero"],
     libres: [["2027-01-03", "2027-01-07"], ["2027-01-17", "2027-01-21"], ["2027-01-25", ""]],
     fotos: ["24-1", "23-1", "20-1", "21-2", "21-3", "29-2", "29-1", "22-1"],
     nota: "Las fotos son del dúplex para 4.",
@@ -67,7 +64,6 @@ const ALOJAMIENTOS = [
     detalle: "Hasta 7 huéspedes",
     descripcion: "Abajo, living comedor, cocina a anafe y un dormitorio con baño en suite. Arriba, otros dos dormitorios y otro baño. Tiene balcón.",
     tarifas: { diciembre: 190000, verano: 280000, carnaval: 300000 },
-    fechas: [],
     libres: [],
     fotos: ["34-1", "31-1", "32-1", "33-1", "37-1", "36-1", "35-1"],
   },
@@ -79,7 +75,6 @@ const ALOJAMIENTOS = [
     detalle: "Hasta 3 huéspedes",
     descripcion: "En planta alta, con un dormitorio (una cama doble y una individual) y living comedor con cocina a anafe.",
     tarifas: { diciembre: 130000, verano: 165000, carnaval: 185000 },
-    fechas: ["Del 2 al 6 de enero", "Del 24 al 26 de enero (2 noches)", "Desde el 30 de enero"],
     libres: [["2027-01-02", "2027-01-06"], ["2027-01-24", "2027-01-26"], ["2027-01-30", ""]],
     fotos: ["41-1", "40-1", "49_2-1", "43-1", "42-1", "49-1", "47-1", "46-1", "48-1"],
   },
@@ -90,7 +85,6 @@ const ALOJAMIENTOS = [
     detalle: "Para 2 huéspedes",
     descripcion: "Como una habitación de hotel: dormitorio y baño, con frigobar y microondas (no tiene cocina). Cada suite tiene su balcón con parrilla privada.",
     tarifas: { diciembre: 110000, verano: 130000, carnaval: 150000 },
-    fechas: ["Desde el 9 de enero"],
     libres: [["2027-01-09", ""]],
     fotos: ["51-1", "53-1", "52-1", "61-2", "60-1", "62-1", "62-2"],
   },
@@ -103,7 +97,6 @@ const ALOJAMIENTOS = [
     detalle: "Hasta 7 huéspedes",
     descripcion: "Una casa aparte, cruzando una callecita de tierra, con pileta, quincho y parrilla propios. Tiene dos dormitorios en suite (uno con una cama doble y una individual, el otro con dos camas marineras), un baño más, living comedor con cocina y lugar para dos autos. Podés usar todas las instalaciones del complejo.",
     tarifas: { diciembre: 280000, verano: 350000, carnaval: 380000 },
-    fechas: ["Del 2 al 13 de enero", "Del 19 al 23 de enero", "Desde el 30 de enero"],
     libres: [["2027-01-02", "2027-01-13"], ["2027-01-19", "2027-01-23"], ["2027-01-30", ""]],
     fotos: ["74-1", "73-1", "75-1", "77_2-1", "77-1", "78-1", "76-1", "79-1", "79_2-1"],
   },
@@ -156,12 +149,47 @@ function icono(nombre) {
   return svg;
 }
 
-// "Ene: 3 al 7 · 17 al 21 · desde el 25", sacado de los días libres.
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const mesDe = (iso) => MESES[Number(iso.slice(5, 7)) - 1];
+const diaDe = (iso) => Number(iso.slice(8));
+const unir = (lista) => (lista.length > 1 ? `${lista.slice(0, -1).join(", ")} y ${lista.at(-1)}` : lista[0] ?? "");
+
+// "Ene: 3 al 7 · 17 al 21 · desde el 25", sacado de los días libres. Con más de un mes: "3 al 7 ene · 2 al 5 feb".
 function fechasCortas(a) {
   if (!a.libres.length) return "Consultar fechas";
-  const dia = (iso) => Number(iso.slice(8));
-  const tramos = a.libres.map(([desde, hasta]) => (hasta ? `${dia(desde)} al ${dia(hasta)}` : `desde el ${dia(desde)}`));
-  return `Ene: ${tramos.join(" · ")}`;
+  const meses = [...new Set(a.libres.map(([desde]) => desde.slice(0, 7)))];
+  if (meses.length === 1) {
+    const tramos = a.libres.map(([desde, hasta]) => (hasta ? (hasta.slice(0, 7) === desde.slice(0, 7) ? `${diaDe(desde)} al ${diaDe(hasta)}` : `${diaDe(desde)} al ${diaDe(hasta)} ${mesDe(hasta).slice(0, 3)}`) : `desde el ${diaDe(desde)}`));
+    return `${mesDe(a.libres[0][0]).slice(0, 3).replace(/^./, (c) => c.toUpperCase())}: ${tramos.join(" · ")}`;
+  }
+  return a.libres.map(([desde, hasta]) => (hasta ? `${diaDe(desde)} ${mesDe(desde).slice(0, 3)} al ${diaDe(hasta)} ${mesDe(hasta).slice(0, 3)}` : `desde el ${diaDe(desde)} ${mesDe(desde).slice(0, 3)}`)).join(" · ");
+}
+
+// "Del 3 al 7 de enero", "Desde el 25 de enero": lo mismo, en frases para la guía.
+function fechasLargas(a) {
+  return a.libres.map(([desde, hasta]) => {
+    if (!hasta) return `Desde el ${diaDe(desde)} de ${mesDe(desde)}`;
+    const noches = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5);
+    const aviso = noches < 3 ? ` (${noches} ${noches === 1 ? "noche" : "noches"})` : "";
+    return desde.slice(0, 7) === hasta.slice(0, 7) ? `Del ${diaDe(desde)} al ${diaDe(hasta)} de ${mesDe(hasta)}${aviso}` : `Del ${diaDe(desde)} de ${mesDe(desde)} al ${diaDe(hasta)} de ${mesDe(hasta)}${aviso}`;
+  });
+}
+// "enero" o "enero y febrero": los meses en los que el alojamiento tiene días libres.
+const mesesLibres = (a) => unir([...new Set(a.libres.map(([desde]) => mesDe(desde)))]);
+
+// Textos de la página que dependen de los precios y fechas que se cargan desde el panel.
+function actualizarTextosDeTarifas() {
+  const año = (iso) => iso.slice(0, 4);
+  const { desde, hasta } = PUBLICADO;
+  const rango = mesDe(desde) === mesDe(hasta) && año(desde) === año(hasta) ? `${mesDe(desde)} de ${año(desde)}`
+    : año(desde) === año(hasta) ? `${mesDe(desde)} a ${mesDe(hasta)} de ${año(desde)}` : `${mesDe(desde)} de ${año(desde)} a ${mesDe(hasta)} de ${año(hasta)}`;
+  const nota = $("[data-nota-fechas]");
+  if (nota) nota.textContent = `Estas son las fechas que publicamos para ${rango}. Confirmalas por WhatsApp, porque las fechas y los precios pueden cambiar.`;
+  const minimos = $("[data-minimos]");
+  if (minimos) {
+    const frases = TEMPORADAS.map((t) => `${t.minimo} ${t.minimo === 1 ? "noche" : "noches"} en ${t.nombre.replace(/\s*\(.*\)/, "").toLowerCase()}`);
+    minimos.textContent = `Sí, para todos los alojamientos: ${unir(frases)}. Si queda disponibilidad por menos noches entre dos reservas, ese período se puede alquilar. Consultanos.`;
+  }
 }
 
 function foto(archivo, alt, posicion) {
@@ -1261,9 +1289,9 @@ function activarGuia() {
     const libre = estaLibre(a, r.llegada, r.salida);
     const noches = r.llegada ? Math.round((Date.parse(r.salida) - Date.parse(r.llegada)) / 864e5) : 0;
     if (libre) return `Disponible en tus fechas (${noches} ${noches === 1 ? "noche" : "noches"}).`;
-    if (libre === false) return `No disponible en esas fechas. En enero está disponible: ${a.fechas.join(", ").toLowerCase()}.`;
+    if (libre === false) return a.libres.length ? `No disponible en esas fechas. En ${mesesLibres(a)} está disponible: ${fechasLargas(a).join(", ").toLowerCase()}.` : "No disponible en esas fechas. Consultanos.";
     if (r.llegada) return "Para esas fechas todavía no publicamos disponibilidad. Consultanos.";
-    return a.fechas.length ? `En enero está disponible: ${a.fechas.join(", ").toLowerCase()}.` : "Consultanos por fechas.";
+    return a.libres.length ? `En ${mesesLibres(a)} está disponible: ${fechasLargas(a).join(", ").toLowerCase()}.` : "Consultanos por fechas.";
   };
 
   const bloquePrecio = (a) => (r.llegada ? bloqueEstadia(a, r.llegada, r.salida) : [tablaTarifas(a)]);
@@ -1441,6 +1469,26 @@ function activarBarra() {
 const FOTO_DEL_SERVIDOR = /^\/(?:img\/[\w./-]{1,140}|api\/fotos\/[a-f0-9]{32}\.(?:jpg|png|webp))$/;
 const textoValido = (x, max) => typeof x === "string" && x.length <= max;
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+// Precios, temporadas y días libres que cargó el panel. Si algo no tiene la forma esperada, no se toca nada.
+function aplicarPrecios(p) {
+  const iso = (v) => typeof v === "string" && ISO.test(v);
+  const entero = (v) => Number.isInteger(v) && v > 0;
+  if (!p || !iso(p.publicado?.desde) || !iso(p.publicado?.hasta) || !Array.isArray(p.temporadas) || !p.temporadas.length) return;
+  const temporadas = p.temporadas.map((t) => ({ clave: t?.clave, nombre: t?.nombre, desde: t?.desde, hasta: t?.hasta, minimo: t?.minimo }));
+  if (!temporadas.every((t) => typeof t.clave === "string" && textoValido(t.nombre, 60) && iso(t.desde) && iso(t.hasta) && entero(t.minimo))) return;
+  const nuevos = ALOJAMIENTOS.map((a) => {
+    const x = p.alojamientos?.[claveDe(a.nombre)];
+    if (!x || !temporadas.every((t) => entero(x.tarifas?.[t.clave])) || !Array.isArray(x.libres) || !x.libres.every((l) => Array.isArray(l) && iso(l[0]) && (l[1] === "" || iso(l[1])))) return null;
+    return { tarifas: Object.fromEntries(temporadas.map((t) => [t.clave, x.tarifas[t.clave]])), libres: x.libres.map(([d, h]) => [d, h]) };
+  });
+  if (nuevos.some((n) => !n)) return;
+  PUBLICADO.desde = p.publicado.desde;
+  PUBLICADO.hasta = p.publicado.hasta;
+  TEMPORADAS.splice(0, TEMPORADAS.length, ...temporadas);
+  ALOJAMIENTOS.forEach((a, i) => Object.assign(a, nuevos[i]));
+}
+
 async function cargarContenido() {
   try {
     const control = new AbortController();
@@ -1455,6 +1503,7 @@ async function cargarContenido() {
       if (fotoDe(fotos[0]) !== fotoDe(a.fotos[0])) delete a.posicion;
       a.fotos = fotos;
     });
+    aplicarPrecios(c?.precios);
     if (Array.isArray(c?.experiencias) && c.experiencias.every((e) => textoValido(e?.title, 80) && textoValido(e?.text ?? "", 200) && FOTO_DEL_SERVIDOR.test(e?.image ?? ""))) {
       EXPERIENCIAS.splice(0, EXPERIENCIAS.length, ...c.experiencias.map((e) => ({ titulo: e.title, texto: e.text ?? "", foto: e.image, posicion: e.pos })));
     }
@@ -1465,6 +1514,7 @@ async function cargarContenido() {
 
 async function iniciar() {
   await cargarContenido();
+  actualizarTextosDeTarifas();
   pintarAlojamientos();
   pintarExperiencias();
   pintarReels();
