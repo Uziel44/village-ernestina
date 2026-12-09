@@ -281,10 +281,6 @@ function pintarAlojamientos() {
   }
 
   ALOJAMIENTOS.forEach((a) => {
-    const consultar = crear("a", { className: "boton boton-linea", href: "#consulta", textContent: "Seleccionar" });
-    consultar.setAttribute("aria-label", `Seleccionar ${a.nombre} y consultar`);
-    consultar.addEventListener("click", () => (selector.value = a.nombre));
-
     const ver = crear("button", { type: "button", className: "boton boton-linea", textContent: "Ver fotos y precios" });
     ver.setAttribute("aria-label", `Ver fotos y precios: ${a.nombre}`);
     ver.setAttribute("aria-expanded", "false");
@@ -306,7 +302,7 @@ function pintarAlojamientos() {
         { className: "fechas" },
         ...(a.fechas.length ? a.fechas : ["Consultanos por fechas."]).map((f) => crear("li", { textContent: f }))
       ),
-      crear("div", { className: "tarjeta-botones" }, ver, consultar)
+      crear("div", { className: "tarjeta-botones" }, ver)
     );
     tarjeta.dataset.capacidad = a.capacidad;
     lista.append(tarjeta);
@@ -948,7 +944,7 @@ function activarDisponibilidad() {
   const NOMBRES = { libre: "disponible", consultar: "a confirmar", ocupado: "no disponible" };
 
   let a = null;
-  let boton = null; // el "Consultar disponibilidad" que lo abrió
+  let boton = null; // el "Ver disponibilidad" que lo abrió
   let mes = 0;
   let llegada = "";
   let salida = "";
@@ -1135,7 +1131,7 @@ function activarFicha() {
     const turno = (nodo, i) => (nodo.style.setProperty("--i", i), nodo);
     titulo.replaceChildren(...a.nombre.split(" ").flatMap((palabra, i) => [i ? " " : "", turno(crear("span", { textContent: palabra }), i)]));
     disponibilidad.cerrar(true);
-    const consultar = crear("button", { type: "button", className: "boton boton-ambar", textContent: "Consultar disponibilidad" });
+    const consultar = crear("button", { type: "button", className: "boton boton-ambar", textContent: "Ver disponibilidad" });
     consultar.setAttribute("aria-expanded", "false");
     consultar.setAttribute("aria-controls", "disponibilidad");
     consultar.addEventListener("click", () => disponibilidad.alternar(a, consultar));

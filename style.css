@@ -788,8 +788,13 @@ html:has(.guia[open], .visor[open]) { overflow: hidden; }
 
 /* En celular el formulario de la portada va compacto, de a dos, para dejarle lugar al video. */
 @media (max-width: 699px) {
-  .portada-videos { height: clamp(26rem, 100svh - 17rem, 48rem); }
-  .reserva-portada { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .5rem; margin-bottom: 3rem; padding: .6rem .65rem .65rem; border-radius: 18px; }
+  /* El video ocupa toda la primera pantalla; el texto y el formulario van encima. */
+  .portada { grid-template-rows: minmax(8rem, 1fr) auto; min-height: calc(100svh - 3.75rem); }
+  .portada-videos { position: absolute; inset: 0; grid-area: auto; height: auto; }
+  .portada-texto { padding-top: 4rem; padding-bottom: .5rem; }
+  .portada-texto p { font-size: 1.05rem; line-height: 1.4; }
+  .portada > .trazo { height: 5rem; bottom: -2.5rem; }
+  .reserva-portada { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .5rem; margin-bottom: 2rem; padding: .6rem .65rem .65rem; border-radius: 18px; }
   .reserva-portada label, .reserva-portada label:has([type="date"]) { grid-column: auto; gap: .1rem; font-size: .8rem; }
   .reserva-portada input, .reserva-portada select { min-height: 2.25rem; padding: .2rem .4rem; }
   .reserva-portada .boton { min-height: 2.5rem; padding-block: .35rem; }
