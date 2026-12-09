@@ -140,7 +140,7 @@ a { color: inherit; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 35%, rgb(34 43 71 / .62) 66%, rgb(34 43 71 / .94));
+  background: linear-gradient(transparent 35%, rgb(34 43 71 / .62) 66%, rgb(34 43 71 / .94) 88%, var(--crepusculo));
   pointer-events: none;
 }
 .portada-texto {
@@ -173,7 +173,7 @@ a { color: inherit; }
 .trazo path {
   fill: none;
   stroke: var(--ambar);
-  stroke-width: 5;
+  stroke-width: 3; /* grosor de la línea */
   stroke-linecap: round;
   stroke-dasharray: 1;
   animation: dibujar 8s .3s ease-in-out infinite both;
@@ -249,7 +249,10 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .encabezado p { margin: .75rem 0 0; }
 
 .mision { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-.mision h2 { margin-bottom: 1.25rem; font-style: italic; color: var(--oliva); }
+/* Foto de la pileta de fondo con un velo oscuro. Arriba arranca con el mismo azul con el que
+   termina la portada, así el corte entre las dos no se nota. */
+.mision { background: linear-gradient(var(--crepusculo), rgb(34 43 71 / .9) 12%, rgb(34 43 71 / .72) 45%), url("img/21.jpeg") center / cover no-repeat; color: var(--papel); }
+.mision.seccion h2 { color: var(--papel); }.mision h2 { margin-bottom: 1.25rem; font-style: italic; color: var(--oliva); }
 .mision .boton { margin-top: .75rem; }
 .mision-fotos { display: grid; grid-template-columns: repeat(6, 1fr); }
 .mision-fotos img { width: 100%; }
