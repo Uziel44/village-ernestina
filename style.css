@@ -1,8 +1,8 @@
-/* Colores tomados del flyer de disponibilidad (img/02.jpg). */
+/* Colores tomados del flyer de disponibilidad (img/02.jpg): azules del crepúsculo, ámbar y crema. Los nombres --oliva* se mantienen pero ahora son azules. */
 :root {
-  --oliva-hondo: #2f3a14;
-  --oliva: #414f1e;
-  --oliva-claro: #586932;
+  --oliva-hondo: #1b2340;
+  --oliva: #2f3d6b;
+  --oliva-claro: #4a5d8a;
   --crema: #f2e8de;
   --papel: #fbf8f2;
   --arena: #f0d9b0;
@@ -261,6 +261,8 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   grid-column: 3 / 7;
   margin-top: -18%;
   aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 68%;
   border: 6px solid var(--crema);
   border-radius: 18px;
 }
@@ -319,7 +321,12 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 }
 .capsula p { margin: .15rem 0 0; }
 .capsula h3, .capsula p, .fechas { overflow-wrap: anywhere; }
-.fechas { flex: 1; margin: 0; padding: 1.1rem 1.5rem; list-style: none; font: 500 1.05rem/1.7 var(--display); }
+.rasgos { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 1rem 1.5rem 0; list-style: none; font: 500 .95rem/1.2 var(--texto); }
+.rasgos li { display: inline-flex; align-items: center; gap: .35rem; }
+.ico { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rasgos .ico, .fechas .ico { color: var(--oliva-claro); }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fechas { flex: 1; display: flex; align-items: flex-start; gap: .4rem; margin: 0; padding: .9rem 1.5rem 1.1rem; font: 500 .95rem/1.4 var(--texto); }
 .tarjeta .boton { color: var(--oliva); }
 .tarjeta-foto { display: block; padding: 0; background: none; border: 0; cursor: pointer; }
 .tarjeta-precio { margin: 0; padding: 1rem 1.5rem 0; }
@@ -352,6 +359,20 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .ficha-cerrar svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
 .ficha-columnas { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
 .ficha-cuerpo h4 { margin: 1.25rem 0 .5rem; font: 500 1.35rem var(--display); }
+.ficha-precio { padding: .9rem 1.2rem; color: var(--papel); background: var(--oliva); border-radius: 16px; }
+.ficha-cuerpo .ficha-precio p { margin: 0; font-size: 1rem; }
+.ficha-precio strong { font: 500 2.1rem/1.1 var(--display); }
+.ficha-precio small { display: block; margin-top: .15rem; opacity: .85; }
+.ficha-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .75rem 0; padding: 0; list-style: none; border: 1px solid #d8d2bd; border-radius: 16px; overflow: hidden; }
+.ficha-datos li { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .7rem .8rem; font-weight: 600; line-height: 1.2; border: 0 solid #d8d2bd; border-top-width: 1px; border-left-width: 1px; }
+.ficha-datos li:nth-child(-n+2) { border-top-width: 0; }
+.ficha-datos li:nth-child(odd) { border-left-width: 0; }
+.ficha-datos .ico { width: 1.4em; height: 1.4em; color: var(--oliva-claro); }
+.ficha-cuerpo .guia-libre { display: flex; align-items: center; gap: .5rem; }
+.ficha-detalle { margin-bottom: .75rem; }
+.ficha-detalle summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--oliva); cursor: pointer; }
+.ficha-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.ficha-acciones .guia-enlace { display: inline-flex; align-items: center; }
 .ficha-nota, .ficha-cuerpo .guia-libre { padding: .65rem .9rem; background: var(--arena); border-radius: 12px; }
 .ficha-cuerpo .boton { width: 100%; }
 .ficha button { transition: transform 160ms var(--ease-out), opacity 150ms ease; }
@@ -405,7 +426,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .calendario-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
 .calendario-dias span { font-size: .85rem; font-weight: 600; color: var(--oliva-claro); }
 .calendario-dias button { height: 2.5rem; padding: 0; font: 600 .95rem var(--texto); font-variant-numeric: tabular-nums; color: var(--oliva-hondo); background: none; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
-.calendario-dias button.libre, .calendario-guia .libre::before { background: #d9e3b8; }
+.calendario-dias button.libre, .calendario-guia .libre::before { background: #d3dcf0; }
 .calendario-dias button.consultar, .calendario-guia .consultar::before { border: 2px dashed #bdb596; }
 .calendario-dias button.ocupado { color: #8d8877; text-decoration: line-through; }
 .calendario-dias button.medio { background: var(--arena); }
@@ -452,24 +473,28 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   position: absolute;
   inset: auto 0 0;
   padding: 3rem 1.25rem 1rem;
-  background: linear-gradient(transparent, rgb(20 24 10 / .85));
+  background: linear-gradient(transparent, rgb(20 24 40 / .85));
 }
 .mosaico figcaption p { margin: .25rem 0 0; }
 /* Botón transparente sobre toda la foto: abre el visor. */
 .mosaico-abrir { position: absolute; inset: 0; padding: 0; background: none; border: 0; border-radius: inherit; cursor: zoom-in; }
 .mosaico-abrir:focus-visible { outline-offset: -5px; }
 
-/* En escritorio las fotos van a la mitad: dos filas de cuatro. */
+/* En escritorio las fotos se acomodan en filas de 6 columnas; main.js le pone a cada una su ancho (data-ancho). */
 @media (min-width: 1021px) {
   .mosaico { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .mosaico figure { height: 17rem; }
-  .mosaico figure:nth-child(3n + 1), .mosaico figure:last-child { grid-column: span 2; }
+  .mosaico figure[data-ancho="2"] { grid-column: span 2; }
+  .mosaico figure[data-ancho="3"] { grid-column: span 3; }
+  .mosaico figure[data-ancho="6"] { grid-column: 1 / -1; }
 }
 
 .servicios { margin-top: 2.5rem; }
 .servicios h3 { margin-bottom: 1rem; font-size: 1.6rem; }
+.consulta-enlace { margin-left: .25rem; font-weight: 600; color: var(--ambar); white-space: nowrap; }
+.servicios .ico { margin-top: .15rem; color: var(--ambar); }
 .servicios ul { margin: 0; padding: 0; list-style: none; columns: 3 16rem; column-gap: 2.5rem; }
-.servicios li { break-inside: avoid; padding: .55rem 0; border-top: 1px solid rgb(251 248 242 / .22); }
+.servicios li { break-inside: avoid; display: flex; align-items: flex-start; gap: .75rem; padding: .55rem 0; border-top: 1px solid rgb(251 248 242 / .22); }
 
 /* ---------- Day Pass ---------- */
 .daypass { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
@@ -490,18 +515,6 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .precios dt { font-weight: 600; }
 .precios dd { margin: 0; font: 500 clamp(2.2rem, 4vw, 3rem)/1.15 var(--display); color: var(--oliva); }
 
-.pedido { padding-top: 0; }
-.pedido-lista { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 4vw, 4rem); align-items: start; }
-.pedido-lista img { width: 100%; border-radius: 18px; }
-.pedido-lista h3, .pedido-lista p { overflow-wrap: anywhere; }
-.pedido-lista p { margin: .4rem 0 .9rem; }
-.pedido-lista article:first-child { grid-row: span 2; }
-.pedido-lista article:only-child { grid-column: 1 / -1; max-width: 48rem; }
-.pedido-lista article:first-child img { aspect-ratio: 3 / 2; margin-bottom: 1.25rem; }
-.pedido-lista article:first-child h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-style: italic; }
-.pedido-lista article:not(:first-child) { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
-.pedido-lista article:not(:first-child) img { flex: 2 1 7rem; width: 0; min-width: 0; aspect-ratio: 4 / 5; }
-.pedido-lista article:not(:first-child) div { flex: 3 1 9rem; min-width: 0; }
 
 /* ---------- Instagram y opiniones ---------- */
 .instagram { background: var(--arena); text-align: center; }
@@ -555,6 +568,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .llegar { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; background: var(--papel); }
 .direccion { margin-top: 1.25rem; font: 500 1.5rem/1.35 var(--display); }
 .botones { display: flex; flex-wrap: wrap; gap: .75rem; }
+.llegar .distancia { font: 500 1.35rem/1.3 var(--display); color: var(--oliva); }
 .llegar iframe { width: 100%; height: 24rem; border-radius: 22px; background: var(--arena); }
 
 /* ---------- Consulta ---------- */
@@ -771,9 +785,7 @@ html:has(.guia[open], .visor[open]) { overflow: hidden; }
 @media (max-width: 1020px) {
   .mision, .daypass, .llegar, .consulta, .preguntas { grid-template-columns: minmax(0, 1fr); }
   .daypass-foto { max-width: 26rem; width: 100%; margin-inline: auto; }
-  .pedido-lista { grid-template-columns: minmax(0, 1fr); max-width: 34rem; }
-  .pedido-lista article:first-child { grid-row: auto; }
-}
+    }
 
 @media (max-width: 640px) {
   .reserva-completa { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7rem, 40%)), 1fr)); }
@@ -822,4 +834,19 @@ html:has(.guia[open], .visor[open]) { overflow: hidden; }
   .guia button:active { transform: none; }
   .barra { opacity: 0; }
   .barra.visible { opacity: 1; transition: opacity 200ms ease, visibility 0s; }
+}
+
+/* En celular los alojamientos van de a dos, con la tarjeta más compacta. */
+@media (max-width: 699px) {
+  .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .tarjeta { border-radius: 16px; }
+  .capsula { margin: -1.25rem .5rem 0; padding: .6rem .7rem; border-radius: 12px; }
+  .capsula h3 { font-size: 1.05rem; line-height: 1.15; }
+  .capsula p { font-size: .85rem; line-height: 1.3; }
+  .tarjeta-precio { padding: .7rem .8rem 0; font-size: .85rem; line-height: 1.3; }
+  .tarjeta-precio strong { display: block; font-size: 1.15rem; }
+  .rasgos { gap: .4rem .75rem; padding: .7rem .8rem 0; font-size: .85rem; }
+  .fechas { padding: .6rem .8rem .7rem; font-size: .85rem; }
+  .tarjeta-botones { padding: 0 .6rem .7rem; }
+  .tarjeta .boton { padding-inline: .5rem; font-size: .9rem; line-height: 1.2; }
 }

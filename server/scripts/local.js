@@ -12,6 +12,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { crearApp } = require('../src/app');
 const { crearMetricasStore, ALOJAMIENTOS, DIA_MS } = require('../src/metricas');
+const { crearContenidoStore } = require('../src/contenido');
 
 const DEMO = process.argv.includes('--demo');
 const puerto = Number(process.env.PORT) || 8767;
@@ -46,10 +47,12 @@ function ejemplo() {
 }
 
 (async () => {
-  let archivo = path.join(__dirname, '..', 'data', 'metricas.ndjson');
+  let carpeta = path.join(__dirname, '..', 'data');
+  let archivo = path.join(carpeta, 'metricas.ndjson');
   let config;
   if (DEMO) {
-    archivo = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ernestina-demo-')), 'metricas.ndjson');
+    carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'ernestina-demo-'));
+    archivo = path.join(carpeta, 'metricas.ndjson');
     fs.writeFileSync(archivo, ejemplo().map(e => JSON.stringify(e) + '\n').join(''));
     config = { admins: [{ usuario: 'demo', hash: bcrypt.hashSync('demo-solo-local', 10) }], jwtSecret: crypto.randomBytes(32).toString('hex') };
   } else {
@@ -58,7 +61,7 @@ function ejemplo() {
   }
 
   const local = express();
-  const api = crearApp({ metricas: crearMetricasStore(archivo), config });
+  const api = crearApp({ metricas: crearMetricasStore(archivo), contenido: crearContenidoStore({ dir: carpeta }), config });
   local.use((req, res, next) => (req.path.startsWith('/api/') ? api(req, res, next) : next()));
   local.use((req, res, next) => (/^\/(server|\.)/i.test(req.path) ? res.sendStatus(404) : next()));
   local.use(express.static(WEB));

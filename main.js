@@ -23,6 +23,7 @@ const TEMPORADAS = [
 const ALOJAMIENTOS = [
   {
     nombre: "Departamento de 2 dormitorios",
+    rasgos: [["users", "3", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""]],
     capacidad: 3,
     dormitorios: 2,
     detalle: "Hasta 3 huéspedes",
@@ -35,6 +36,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex para 4",
+    rasgos: [["users", "4", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""]],
     capacidad: 4,
     dormitorios: 2,
     detalle: "Hasta 4 huéspedes",
@@ -46,6 +48,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex con parrilla",
+    rasgos: [["users", "5", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
     capacidad: 5,
     dormitorios: 2,
     detalle: "Hasta 5 huéspedes",
@@ -58,6 +61,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex para 7",
+    rasgos: [["users", "7", "huéspedes"], ["bed", "3", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""]],
     capacidad: 7,
     dormitorios: 3,
     detalle: "Hasta 7 huéspedes",
@@ -69,6 +73,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Departamento de 1 dormitorio",
+    rasgos: [["users", "3", "huéspedes"], ["bed", "1", "dormitorio"], ["utensils", "Cocina", ""]],
     capacidad: 3,
     dormitorios: 1,
     detalle: "Hasta 3 huéspedes",
@@ -80,6 +85,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Suite",
+    rasgos: [["users", "2", "huéspedes"], ["bed", "1", "dormitorio"], ["bath", "1", "baño"], ["fridge", "Frigobar", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
     capacidad: 2,
     detalle: "Para 2 huéspedes",
     descripcion: "Como una habitación de hotel: dormitorio y baño, con frigobar y microondas (no tiene cocina). Cada suite tiene su balcón con parrilla privada.",
@@ -90,6 +96,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Villa privada",
+    rasgos: [["users", "7", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "3", "baños"], ["utensils", "Cocina", ""], ["pool", "Pileta", ""], ["grill", "Parrilla", ""], ["car", "2", "autos"]],
     capacidad: 7,
     dormitorios: 2,
     villa: true,
@@ -102,14 +109,13 @@ const ALOJAMIENTOS = [
   },
 ];
 
-// Las tarjetas 1, 4 y 7 son las anchas. "posicion" elige qué parte de la foto se ve.
+// En escritorio las tarjetas 1, 4, 5, 6 y 7 son las anchas (ver .mosaico en style.css). "posicion" elige qué parte de la foto se ve.
 const EXPERIENCIAS = [
   { titulo: "Pileta con barra", texto: "Tiene banquetas en el agua, al lado de la barra.", foto: "21.jpeg" },
   { titulo: "Tragos", texto: "Se preparan en la barra, al lado de la pileta.", foto: "32.jpeg", posicion: "50% 30%" },
   { titulo: "Hidromasaje climatizado", texto: "Se calienta con energía solar.", foto: "26.jpeg" },
   { titulo: "Atardeceres", texto: "Desde la terraza se ve el sol bajando sobre las sierras.", foto: "34.jpeg" },
   { titulo: "Parque y vistas", texto: "Un parque en altura, con vista a Villa Carlos Paz.", foto: "04.jpeg" },
-  { titulo: "Noches", texto: "La pileta queda iluminada y se ven las luces de la ciudad.", foto: "08.jpeg", posicion: "50% 22%" },
   { titulo: "Salón con vista", texto: "Tiene ventanales que dan a las sierras.", foto: "28.jpeg" },
   { titulo: "Cancha de pádel", texto: "Jugás con las sierras de fondo.", foto: "03.jpeg" },
 ];
@@ -127,29 +133,8 @@ const REELS = [
   { codigo: "DfxF4RAhqqL", titulo: "El cielo reflejado en la pileta" },
 ];
 
-// Videos que rotan al azar en la portada de escritorio (img/video/<nombre>.mp4, verticales y sin audio).
+// Videos que rotan al azar en la portada (celular y escritorio) (img/video/<nombre>.mp4, verticales y sin audio).
 const VIDEOS_PORTADA = ["hero-pileta", "parque", "vista", "galeria", "palmeras", "barra", "noche", "hero-atardecer"];
-
-const A_PEDIDO = [
-  {
-    titulo: "Villa privada",
-    texto: "Ya está lista para el verano. Entran hasta 7 huéspedes.",
-    foto: "villa-terraza.jpg",
-    mensaje: "¡Hola! Quería consultar por la villa privada.",
-  },
-  {
-    titulo: "Masajes",
-    texto: "Pedí tu turno y consultá el valor.",
-    foto: "29.jpeg",
-    mensaje: "¡Hola! Quería consultar por los masajes.",
-  },
-  {
-    titulo: "Grupos y celebraciones",
-    texto: "Contanos qué querés festejar y la cantidad de huéspedes.",
-    foto: "27.jpeg",
-    mensaje: "¡Hola! Quería consultar por un grupo o una celebración.",
-  },
-];
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const $$ = (selector, raiz = document) => [...raiz.querySelectorAll(selector)];
@@ -158,6 +143,25 @@ function crear(etiqueta, atributos = {}, ...hijos) {
   const nodo = Object.assign(document.createElement(etiqueta), atributos);
   nodo.append(...hijos);
   return nodo;
+}
+
+// Íconos de trazo fino: el dibujo está en el <svg> del index.html (symbol "i-<nombre>").
+function icono(nombre) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const uso = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  svg.setAttribute("class", "ico");
+  svg.setAttribute("aria-hidden", "true");
+  uso.setAttribute("href", `#i-${nombre}`);
+  svg.append(uso);
+  return svg;
+}
+
+// "Ene: 3 al 7 · 17 al 21 · desde el 25", sacado de los días libres.
+function fechasCortas(a) {
+  if (!a.libres.length) return "Consultar fechas";
+  const dia = (iso) => Number(iso.slice(8));
+  const tramos = a.libres.map(([desde, hasta]) => (hasta ? `${dia(desde)} al ${dia(hasta)}` : `desde el ${dia(desde)}`));
+  return `Ene: ${tramos.join(" · ")}`;
 }
 
 function foto(archivo, alt, posicion) {
@@ -171,7 +175,7 @@ function foto(archivo, alt, posicion) {
     },
     { once: true }
   );
-  img.src = `img/${archivo}`;
+  img.src = archivo.startsWith("/") ? archivo : `img/${archivo}`; // "/..." es una foto del servidor (la subió el panel)
   return img;
 }
 
@@ -210,7 +214,7 @@ document.addEventListener("click", (evento) => {
   const enlace = evento.target.closest("[data-whatsapp]");
   if (!enlace) return;
   evento.preventDefault();
-  const desde = enlace.closest(".daypass") ? "daypass" : enlace.closest(".pedido") ? "pedidos" : enlace.closest(".pie") ? "pie" : "otro";
+  const desde = enlace.closest(".daypass") ? "daypass" : enlace.closest(".servicios") ? "servicios" : enlace.closest(".pie") ? "pie" : "otro";
   abrirWhatsApp(enlace.dataset.whatsapp, desde);
 });
 
@@ -218,7 +222,7 @@ document.addEventListener("click", (evento) => {
 
 const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
-const fotoDe = (nombre) => `alojamientos/${nombre}.jpg`;
+const fotoDe = (nombre) => (nombre.startsWith("/") ? nombre : `alojamientos/${nombre}.jpg`);
 const desdeCuanto = (a) => Math.min(...Object.values(a.tarifas));
 
 // Suma noche por noche. null si alguna cae fuera de las temporadas con tarifa.
@@ -254,8 +258,8 @@ function bloqueEstadia(a, llegada, salida) {
   else if (e.noches > 1) partes.push(crear("p", { textContent: `${e.noches} noches: ${pesos.format(e.total)}` }));
   if (e.noches < e.minimo) {
     const aviso = esHueco(a, llegada, salida, e.minimo)
-      ? `Es un hueco entre reservas, así que se puede alquilar por menos de ${e.minimo} noches.`
-      : `Ojo: en esas fechas el mínimo es de ${e.minimo} noches, salvo que quede un hueco más corto entre reservas.`;
+      ? `Hay disponibilidad entre dos reservas, así que se puede alquilar por menos de ${e.minimo} noches.`
+      : `Ojo: en esas fechas el mínimo es de ${e.minimo} noches, salvo que quede disponibilidad por menos noches entre dos reservas.`;
     partes.push(crear("p", { textContent: aviso }));
   }
   return partes;
@@ -302,13 +306,10 @@ function pintarAlojamientos() {
       "article",
       { className: "tarjeta" },
       portada,
-      crear("div", { className: "capsula" }, crear("h3", { textContent: a.nombre }), crear("p", { textContent: a.detalle })),
+      crear("div", { className: "capsula" }, crear("h3", { textContent: a.nombre })),
       crear("p", { className: "tarjeta-precio" }, "Desde ", crear("strong", { textContent: pesos.format(desdeCuanto(a)) }), " por noche"),
-      crear(
-        "ul",
-        { className: "fechas" },
-        ...(a.fechas.length ? a.fechas : ["Consultanos por fechas."]).map((f) => crear("li", { textContent: f }))
-      ),
+      crear("ul", { className: "rasgos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: texto }), ...(lectura ? [crear("span", { className: "solo-lectores", textContent: ` ${lectura}` })] : [])))),
+      crear("p", { className: "fechas" }, icono("calendar"), crear("span", { textContent: fechasCortas(a) })),
       crear("div", { className: "tarjeta-botones" }, ver)
     );
     tarjeta.dataset.capacidad = a.capacidad;
@@ -317,37 +318,36 @@ function pintarAlojamientos() {
   });
 }
 
+// En escritorio la grilla es de 6 columnas: filas de 4 tarjetas (ancha, angosta, angosta, ancha) y de 3 anchas, alternadas.
+// Si sobran, la última fila se reparte entera. Sirve para cualquier cantidad.
+function anchosMosaico(cantidad) {
+  const filas = [[2, 1, 1, 2], [2, 2, 2]];
+  const anchos = [];
+  for (let fila = 0; anchos.length < cantidad; fila++) {
+    const resto = cantidad - anchos.length;
+    const molde = filas[fila % 2];
+    anchos.push(...(resto >= molde.length ? molde : { 1: [6], 2: [3, 3], 3: [2, 2, 2] }[resto]));
+  }
+  return anchos;
+}
+
 function pintarExperiencias() {
   $("#experiencias").hidden = !EXPERIENCIAS.length;
+  const anchos = anchosMosaico(EXPERIENCIAS.length);
   $("#lista-experiencias").append(
     ...EXPERIENCIAS.map((e, i) => {
       const abrir = crear("button", { type: "button", className: "mosaico-abrir" });
       abrir.setAttribute("aria-label", `Ver en grande: ${e.titulo}`);
       abrir.addEventListener("click", () => abrirVisor(EXPERIENCIAS, i));
-      return crear(
+      const tarjeta = crear(
         "figure",
         {},
         foto(e.foto, e.titulo, e.posicion),
         crear("figcaption", {}, crear("h3", { textContent: e.titulo }), crear("p", { textContent: e.texto })),
         abrir
       );
-    })
-  );
-}
-
-function pintarPedido() {
-  $(".pedido").hidden = !A_PEDIDO.length;
-  $("#lista-pedido").append(
-    ...A_PEDIDO.map((p) => {
-      const boton = crear("a", { className: "boton boton-linea", href: "#consulta", textContent: "Consultar" });
-      boton.dataset.whatsapp = p.mensaje;
-      boton.setAttribute("aria-label", `Consultar por ${p.titulo.toLowerCase()}`);
-      return crear(
-        "article",
-        {},
-        foto(p.foto, ""),
-        crear("div", {}, crear("h3", { textContent: p.titulo }), crear("p", { textContent: p.texto }), boton)
-      );
+      tarjeta.dataset.ancho = anchos[i];
+      return tarjeta;
     })
   );
 }
@@ -430,8 +430,8 @@ function pintarReels() {
 }
 
 // Los videos de portada arrancan solos, salvo que la persona pida menos movimiento.
-// En celular se descarga uno solo (el video 36, en bucle). Desde 700px hay tres huecos:
-// cuando un video termina, entra otro al azar con un fundido, sin repetir los que se ven.
+// En celular hay un solo hueco; desde 700px hay tres. En todos los huecos,
+// cuando un video termina entra otro al azar con un fundido, sin repetir los que se ven.
 function activarPortada() {
   const boton = $(".video-pausa");
   const ancho = matchMedia("(min-width: 700px)");
@@ -550,14 +550,12 @@ function activarPortada() {
       Object.assign(h, { activo: 0, actual: "", proximo: "" });
       const video = h.videos[0];
       video.classList.add("activo");
-      video.loop = !ancho.matches;
-      if (ancho.matches) {
+      video.loop = false;
+      // En celular se ve solo el primer hueco, con la misma rotación que en escritorio.
+      if (ancho.matches || i === 0) {
         video.poster = h.poster;
         h.actual = h.inicial;
         cargar(video, h.inicial);
-      } else if (i === 0) {
-        video.poster = "img/video/celular.jpg";
-        cargar(video, "celular");
       }
     });
     actualizar();
@@ -567,7 +565,7 @@ function activarPortada() {
     h.videos.forEach((video) => {
       video.muted = true;
       video.addEventListener("timeupdate", () => {
-        if (!ancho.matches || video !== alAire(h) || video.duration - video.currentTime >= 2.5) return;
+        if (video !== alAire(h) || video.duration - video.currentTime >= 2.5) return;
         // Mientras dura el fundido, el que sale todavía se ve: no tocarlo.
         if (!h.videos[1 - h.activo].classList.contains("saliente")) preparar(h);
       });
@@ -1017,6 +1015,15 @@ function activarDisponibilidad() {
   dias.addEventListener("click", (e) => {
     const iso = e.target.closest("button")?.dataset.dia;
     if (!iso) return;
+    // Tocar de nuevo una fecha elegida la desmarca: la de llegada borra todo, la de salida deja solo la llegada.
+    if (iso === llegada) {
+      llegada = salida = "";
+      return pintar(iso);
+    }
+    if (iso === salida) {
+      salida = "";
+      return pintar(iso);
+    }
     if (llegada && !salida && puedeSalir(iso)) salida = iso;
     else if (estadoNoche(a, iso) !== "ocupado") {
       llegada = iso;
@@ -1146,14 +1153,21 @@ function activarFicha() {
     consultar.setAttribute("aria-expanded", "false");
     consultar.setAttribute("aria-controls", "disponibilidad");
     consultar.addEventListener("click", () => disponibilidad.alternar(a, consultar));
+    const escribir = crear("a", { className: "guia-enlace", href: "#consulta", textContent: "WhatsApp" });
+    escribir.dataset.whatsapp = `¡Hola! Quería consultar por ${a.nombre}.`;
     cuerpo.replaceChildren(
       ...(a.nota ? [crear("p", { className: "ficha-nota", textContent: a.nota })] : []),
-      crear("p", { textContent: `${a.detalle}. ${a.descripcion}` }),
-      crear("h4", { textContent: "Precio por noche" }),
+      crear(
+        "div",
+        { className: "ficha-precio" },
+        crear("p", {}, "Desde ", crear("strong", { textContent: pesos.format(desdeCuanto(a)) }), " / noche"),
+        crear("small", { textContent: "El precio final depende de las fechas." })
+      ),
+      crear("ul", { className: "ficha-datos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: lectura ? `${texto} ${lectura}` : texto })))),
       tablaTarifas(a),
-      crear("p", { textContent: "Si queda un hueco más corto entre dos reservas, se alquila por menos noches." }),
-      crear("p", { className: "guia-libre", textContent: a.fechas.length ? `En enero está disponible: ${a.fechas.join(", ").toLowerCase()}.` : "Consultanos por fechas." }),
-      consultar
+      crear("p", { className: "guia-libre" }, icono("calendar"), crear("span", { textContent: fechasCortas(a) })),
+      crear("details", { className: "ficha-detalle" }, crear("summary", { textContent: "Cómo es" }), crear("p", { textContent: a.descripcion })),
+      crear("div", { className: "ficha-acciones" }, consultar, escribir)
     );
 
     [...cuerpo.children].forEach(turno);
@@ -1420,16 +1434,49 @@ function activarBarra() {
   formularios.forEach((f) => observador.observe(f));
 }
 
-pintarAlojamientos();
-pintarExperiencias();
-pintarPedido();
-pintarReels();
-activarPortada();
-activarTrazos();
-activarFiltro();
-activarReservas();
-activarFicha();
-activarVisor();
-activarGuia();
-activarMenu();
-activarBarra();
+/* ---------- Contenido que se edita desde el panel ---------- */
+
+// Las fotos de cada alojamiento y las tarjetas de «Experiencias» pueden venir del servidor (las cambia el panel).
+// Si no responde a tiempo o algo no cuadra, queda lo que está escrito más arriba: la web nunca se rompe por esto.
+const FOTO_DEL_SERVIDOR = /^\/(?:img\/[\w./-]{1,140}|api\/fotos\/[a-f0-9]{32}\.(?:jpg|png|webp))$/;
+const textoValido = (x, max) => typeof x === "string" && x.length <= max;
+
+async function cargarContenido() {
+  try {
+    const control = new AbortController();
+    const plazo = setTimeout(() => control.abort(), 2500);
+    const respuesta = await fetch("/api/contenido", { signal: control.signal, headers: { Accept: "application/json" } }).finally(() => clearTimeout(plazo));
+    if (!respuesta.ok) return;
+    const c = await respuesta.json();
+    ALOJAMIENTOS.forEach((a) => {
+      const fotos = c?.alojamientos?.[claveDe(a.nombre)];
+      if (!Array.isArray(fotos) || !fotos.length || !fotos.every((f) => typeof f === "string" && FOTO_DEL_SERVIDOR.test(f))) return;
+      // El encuadre de la tarjeta estaba pensado para la foto de antes: con otra foto de perfil, se centra
+      if (fotoDe(fotos[0]) !== fotoDe(a.fotos[0])) delete a.posicion;
+      a.fotos = fotos;
+    });
+    if (Array.isArray(c?.experiencias) && c.experiencias.every((e) => textoValido(e?.title, 80) && textoValido(e?.text ?? "", 200) && FOTO_DEL_SERVIDOR.test(e?.image ?? ""))) {
+      EXPERIENCIAS.splice(0, EXPERIENCIAS.length, ...c.experiencias.map((e) => ({ titulo: e.title, texto: e.text ?? "", foto: e.image, posicion: e.pos })));
+    }
+  } catch {
+    /* sin servidor o sin respuesta: se usa lo de siempre */
+  }
+}
+
+async function iniciar() {
+  await cargarContenido();
+  pintarAlojamientos();
+  pintarExperiencias();
+  pintarReels();
+  activarPortada();
+  activarTrazos();
+  activarFiltro();
+  activarReservas();
+  activarFicha();
+  activarVisor();
+  activarGuia();
+  activarMenu();
+  activarBarra();
+}
+
+iniciar();

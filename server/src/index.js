@@ -4,6 +4,7 @@
 const path = require('path');
 const { crearApp } = require('./app');
 const { crearMetricasStore } = require('./metricas');
+const { crearContenidoStore } = require('./contenido');
 
 // En la compu las variables salen de panel.env (fuera del repo); en Docker vienen del entorno
 try { process.loadEnvFile(process.env.ENV_FILE || path.join(__dirname, '..', '..', '..', 'panel.env')); } catch (_) { /* sin archivo */ }
@@ -27,6 +28,7 @@ if (env.ADMINS_JSON) {
 const carpetaDatos = env.DATOS_DIR || path.join(__dirname, '..', 'data');   // en Docker es un volumen
 const app = crearApp({
   metricas: crearMetricasStore(path.join(carpetaDatos, 'metricas.ndjson')),
+  contenido: crearContenidoStore({ dir: carpetaDatos }),
   config: { admins, jwtSecret: env.JWT_SECRET || '' },
 });
 

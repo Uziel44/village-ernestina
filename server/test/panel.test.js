@@ -48,7 +48,7 @@ test('el tiempo en la página se acota y sin sesión no sirve', () => {
 
 test('la lista de alojamientos del servidor coincide con la de la web (main.js)', () => {
   const web = fs.readFileSync(path.join(__dirname, '..', '..', 'main.js'), 'utf8');
-  const bloque = web.slice(web.indexOf('const ALOJAMIENTOS = ['), web.indexOf('// Las tarjetas 1, 4 y 7'));
+  const bloque = web.slice(web.indexOf('const ALOJAMIENTOS = ['), web.indexOf('const EXPERIENCIAS = ['));
   const nombres = [...bloque.matchAll(/^ {4}nombre: "([^"]+)"/gm)].map(m => m[1]);
   assert.deepEqual(Object.values(ALOJAMIENTOS), nombres);
 });

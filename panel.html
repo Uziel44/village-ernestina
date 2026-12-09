@@ -35,8 +35,8 @@
     <!-- Acceso -->
     <section class="acceso" data-acceso aria-labelledby="acceso-titulo">
       <form class="acceso-caja" data-form novalidate>
-        <h1 id="acceso-titulo">Panel de métricas</h1>
-        <p>Ingresá con tu usuario y contraseña para ver cómo se usa la web.</p>
+        <h1 id="acceso-titulo">Panel de Ernestina Village</h1>
+        <p>Ingresá con tu usuario y contraseña para ver cómo se usa la web y cambiar sus fotos.</p>
         <label for="usuario">Usuario</label>
         <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
         <label for="clave">Contraseña</label>
@@ -49,8 +49,18 @@
       </form>
     </section>
 
+    <!-- Ya con sesión: tres secciones en pestañas -->
+    <div class="app" data-app hidden>
+      <div class="pestanas-caja">
+        <div class="pestanas" role="tablist" aria-label="Secciones del panel">
+          <button class="pestana" type="button" role="tab" id="pest-metricas" aria-selected="true" aria-controls="vista-metricas" data-pestana="metricas">Métricas</button>
+          <button class="pestana" type="button" role="tab" id="pest-alojamientos" aria-selected="false" aria-controls="vista-alojamientos" data-pestana="alojamientos" tabindex="-1">Alojamientos</button>
+          <button class="pestana" type="button" role="tab" id="pest-experiencias" aria-selected="false" aria-controls="vista-experiencias" data-pestana="experiencias" tabindex="-1">Experiencias</button>
+        </div>
+      </div>
+
     <!-- Métricas (panel.js las arma) -->
-    <div class="tablero" data-tablero hidden>
+    <div class="tablero" id="vista-metricas" role="tabpanel" aria-labelledby="pest-metricas" data-tablero>
       <div class="tablero-cabeza">
         <div>
           <h1>Cómo se usa la web</h1>
@@ -66,9 +76,69 @@
       <div data-cuerpo></div>
     </div>
 
+    <!-- Fotos de cada alojamiento (panel-contenido.js) -->
+    <section class="tablero" id="vista-alojamientos" role="tabpanel" aria-labelledby="pest-alojamientos" data-vista="alojamientos" hidden>
+      <div class="tablero-cabeza">
+        <div>
+          <h1>Fotos de los alojamientos</h1>
+          <p>Subí, quitá y elegí la foto de perfil: es la que se ve en la tarjeta y en grande dentro de la ficha. Los cambios se ven en la web al recargarla.</p>
+        </div>
+      </div>
+      <p class="aviso-panel" role="status" data-estado></p>
+      <div class="alojamientos-panel" data-lista></div>
+    </section>
+
+    <!-- Tarjetas de «Experiencias» (panel-contenido.js) -->
+    <section class="tablero" id="vista-experiencias" role="tabpanel" aria-labelledby="pest-experiencias" data-vista="experiencias" hidden>
+      <div class="tablero-cabeza">
+        <div>
+          <h1>Tarjetas de Experiencias</h1>
+          <p>Las que se ven con foto debajo de los alojamientos. Agregá, editá, quitá o cambiá el orden con las flechas.</p>
+        </div>
+        <div class="tablero-acciones"><button class="boton boton-oliva" type="button" data-agregar>Agregar tarjeta</button></div>
+      </div>
+      <p class="aviso-panel" role="status" data-estado></p>
+      <ul class="experiencias-panel" data-lista></ul>
+    </section>
+    </div>
+
+    <!-- Formulario y confirmación de Experiencias -->
+    <dialog class="dialogo" data-dialogo-tarjeta aria-labelledby="dialogo-titulo">
+      <form method="dialog" class="dialogo-caja" data-form-tarjeta novalidate>
+        <h2 id="dialogo-titulo" data-dialogo-titulo>Tarjeta</h2>
+        <label for="tarjeta-titulo">Título</label>
+        <input id="tarjeta-titulo" name="title" type="text" maxlength="60" autocomplete="off" required>
+        <label for="tarjeta-texto">Texto corto <span class="dialogo-cuenta" data-cuenta>0 de 160</span></label>
+        <textarea id="tarjeta-texto" name="text" rows="3" maxlength="160"></textarea>
+        <div class="dialogo-foto">
+          <div class="dialogo-vista" data-vista-foto><span>Sin foto</span></div>
+          <div class="dialogo-foto-acciones">
+            <label class="boton boton-linea dialogo-elegir">Elegir foto<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" data-archivo hidden></label>
+            <p class="dialogo-ayuda">JPG, PNG o WebP. Se achica sola y se sube al tocar «Guardar».</p>
+          </div>
+        </div>
+        <p class="aviso-panel" role="alert" data-aviso-dialogo></p>
+        <div class="dialogo-botones">
+          <button class="boton boton-linea" type="button" data-cancelar>Cancelar</button>
+          <button class="boton boton-oliva" type="submit" data-guardar>Guardar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="dialogo" data-dialogo-borrar aria-labelledby="borrar-titulo">
+      <div class="dialogo-caja">
+        <h2 id="borrar-titulo" data-borrar-titulo>¿Eliminar?</h2>
+        <p data-borrar-texto></p>
+        <div class="dialogo-botones">
+          <button class="boton boton-linea" type="button" data-cancelar>Cancelar</button>
+          <button class="boton boton-peligro" type="button" data-confirmar>Eliminar</button>
+        </div>
+      </div>
+    </dialog>
+
     <noscript><p class="tablero">Para ver el panel hace falta activar JavaScript en el navegador.</p></noscript>
   </main>
 
   <script src="panel.js"></script>
+  <script src="panel-contenido.js"></script>
 </body>
 </html>

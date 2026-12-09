@@ -21,7 +21,7 @@
 .acceso-caja { display: flex; flex-direction: column; width: min(100%, 24rem); padding: 2rem; background: var(--papel); border-radius: 1.25rem; }
 .acceso-caja h1 { font-size: 1.9rem; margin-bottom: .6rem; }
 .acceso-caja label { font-weight: 600; margin: .75rem 0 .25rem; }
-.acceso-caja input { width: 100%; min-width: 0; min-height: 3rem; padding: .5rem .8rem; font: inherit; color: inherit; background: #fff; border: 1px solid rgb(47 58 20 / .35); border-radius: .6rem; }
+.acceso-caja input { width: 100%; min-width: 0; min-height: 3rem; padding: .5rem .8rem; font: inherit; color: inherit; background: #fff; border: 1px solid rgb(27 35 64 / .35); border-radius: .6rem; }
 .acceso-clave { position: relative; }
 .acceso-clave input { padding-right: 6rem; }
 .acceso-clave button { position: absolute; inset: 0 0 0 auto; padding: 0 1rem; font: 600 .95rem var(--texto); color: var(--oliva); background: none; border: 0; cursor: pointer; }
@@ -54,7 +54,7 @@
 /* ---------- Visitas por día: una sola serie, así que no lleva leyenda ---------- */
 .columnas { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 2px; height: 13rem; margin: 0; padding: 0; list-style: none; }
 .columnas li { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
-.columnas-pista { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; align-self: stretch; justify-self: stretch; padding-top: 1.4rem; border-bottom: 1px solid rgb(47 58 20 / .3); }
+.columnas-pista { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; align-self: stretch; justify-self: stretch; padding-top: 1.4rem; border-bottom: 1px solid rgb(27 35 64 / .3); }
 .columnas-barra { position: relative; width: min(70%, 2.25rem); height: var(--alto); background: var(--dato); border-radius: 4px 4px 0 0; }
 .columnas-cifra { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: .85rem; font-weight: 700; line-height: 1.4; }
 .columnas-dia { padding-top: .35rem; font-size: .75rem; white-space: nowrap; }
@@ -73,7 +73,7 @@
 
 /* ---------- Tablas ---------- */
 .tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.tabla th, .tabla td { padding: .5rem 0 .5rem .75rem; text-align: right; border-bottom: 1px solid rgb(47 58 20 / .14); vertical-align: top; }
+.tabla th, .tabla td { padding: .5rem 0 .5rem .75rem; text-align: right; border-bottom: 1px solid rgb(27 35 64 / .14); vertical-align: top; }
 .tabla th:first-child, .tabla td:first-child { padding-left: 0; text-align: left; }
 .tabla th { font-size: .85rem; line-height: 1.25; vertical-align: bottom; }
 .tabla tbody tr:last-child td { border-bottom: 0; }
@@ -98,4 +98,75 @@
   .panel .logotipo { font-size: .95rem; }
   .panel-nav { font-size: .95rem; }
   .panel-nav .boton { padding-inline: .8rem; }
+}
+
+/* ---------- Pestañas ---------- */
+.pestanas-caja { max-width: 70rem; margin: 0 auto; padding: 1.25rem var(--margen) 0; overflow-x: auto; }
+.pestanas { display: flex; gap: .4rem; width: max-content; min-width: 100%; border-bottom: 1px solid rgb(27 35 64 / .2); }
+.pestana { min-height: 2.75rem; padding: 0 1.1rem; font: 600 1rem var(--texto); color: inherit; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.pestana[aria-selected="true"] { color: var(--oliva); border-bottom-color: var(--oliva); }
+.pestana:focus-visible, .panel .boton:focus-visible, .dialogo button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+
+/* ---------- Contenido editable ---------- */
+.vista-panel { max-width: 70rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 2.5rem) var(--margen) 4rem; }
+.vista-panel[hidden] { display: none; }
+.vista-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.25rem; }
+.vista-cabeza h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.vista-cabeza p { margin: .35rem 0 0; max-width: 40rem; }
+.boton-quitar { color: #8a2f0f; }
+.boton-peligro { background-color: #8a2f0f; color: #fff; }
+
+.alojamientos-panel { display: grid; gap: 1rem; }
+.aloj { position: relative; display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); grid-template-areas: "cabeza cabeza" "perfil tira" "aviso aviso"; gap: 1rem 1.5rem; padding: clamp(1rem, 2.5vw, 1.5rem); background: var(--papel); border-radius: 1.25rem; outline: 2px dashed transparent; outline-offset: -6px; }
+.aloj.soltando { outline-color: var(--oliva); }
+.aloj.ocupado { opacity: .75; }
+.aloj-cabeza { grid-area: cabeza; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.aloj-cabeza h2 { margin: 0; font-size: 1.35rem; margin-right: auto; overflow-wrap: anywhere; }
+.aloj-cuenta { margin: 0; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.aloj-subir { display: inline-flex; align-items: center; cursor: pointer; }
+.aloj-perfil { grid-area: perfil; position: relative; align-self: start; aspect-ratio: 4 / 3; overflow: hidden; border-radius: .9rem; background: var(--arena); }
+.aloj-perfil img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aloj-marca, .aloj-chip { position: absolute; left: .6rem; top: .6rem; padding: .2rem .6rem; font-size: .8rem; font-weight: 700; color: #fff; background: var(--oliva); border-radius: 999px; }
+.aloj-fotos { grid-area: tira; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; align-content: start; }
+.aloj-fotos li { position: relative; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.aloj-fotos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; background: var(--arena); }
+.aloj-fotos .es-perfil img { outline: 3px solid var(--oliva); outline-offset: -3px; }
+.aloj-acciones { display: flex; flex-wrap: wrap; gap: .35rem; }
+.aloj-acciones .boton { min-height: 2.5rem; padding: .25rem .7rem; font-size: .9rem; }
+.aloj-aviso { grid-area: aviso; }
+
+.experiencias-panel { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.exp { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .85rem; background: var(--papel); border-radius: 1rem; }
+.exp-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; background: var(--arena); }
+.exp-texto h2 { margin: 0 0 .25rem; font-size: 1.2rem; overflow-wrap: anywhere; }
+.exp-texto p { margin: 0; overflow-wrap: anywhere; }
+.exp-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+.exp-orden { display: flex; gap: .3rem; }
+.exp-acciones .boton { min-height: 2.5rem; padding: .25rem .8rem; }
+.boton-flecha { min-width: 2.5rem; padding-inline: 0 !important; }
+
+.dialogo { width: min(34rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; color: inherit; background: var(--papel); border: 0; border-radius: 1.25rem; overflow: auto; }
+.dialogo::backdrop { background: rgb(20 24 40 / .6); }
+.dialogo h2 { margin: 0 0 .75rem; font-size: 1.4rem; }
+.dialogo label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+.dialogo input[type="text"], .dialogo textarea { width: 100%; min-width: 0; padding: .55rem .8rem; font: inherit; color: inherit; background: #fff; border: 1px solid rgb(27 35 64 / .35); border-radius: .6rem; }
+.dialogo textarea { min-height: 6rem; resize: vertical; }
+.dialogo-cuenta { margin: .25rem 0 0; font-size: .9rem; text-align: right; }
+.dialogo-foto { margin-top: .9rem; }
+.dialogo-vista { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; margin-bottom: .6rem; overflow: hidden; border-radius: .7rem; background: var(--arena); }
+.dialogo-vista img { width: 100%; height: 100%; object-fit: cover; }
+.dialogo-foto-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.dialogo-elegir { cursor: pointer; display: inline-flex; align-items: center; }
+.dialogo-ayuda { margin: 0; font-size: .9rem; flex: 1 1 12rem; }
+.dialogo-botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+
+@media (max-width: 699px) {
+  .aloj { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabeza" "perfil" "tira" "aviso"; }
+  .aloj-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exp { grid-template-columns: 5.5rem minmax(0, 1fr); }
+  .exp-acciones { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 479px) {
+  .pestana { padding: 0 .7rem; font-size: .95rem; }
+  .pestanas { gap: .1rem; }
 }

@@ -21,7 +21,7 @@
   };
   const BOTONES = {
     disponibilidad: "Calendario de un alojamiento", guia: "Búsqueda por fechas", consulta: "Formulario de consulta",
-    daypass: "Day Pass", pedidos: "Villa, masajes y grupos", pie: "Pie de página", otro: "Otras zonas",
+    daypass: "Day Pass", pedidos: "Villa, masajes y grupos (antes)", servicios: "Servicios (quincho, masajes, grupos)", pie: "Pie de página", otro: "Otras zonas",
   };
   const CLICS = { buscar: "Abrieron la búsqueda por fechas", reservar: "Botón «Reservar» del menú", instagram: "Ver en Instagram", mapa: "Cómo llegar (mapa)" };
   const DISPOSITIVOS = { m: "Celular", d: "Computadora" };
@@ -29,6 +29,7 @@
   const $ = (selector) => document.querySelector(selector);
   const acceso = $("[data-acceso]");
   const tablero = $("[data-tablero]");
+  const app = $("[data-app]");
   const form = $("[data-form]");
   const aviso = $("[data-acceso-aviso]");
   const entrar = $("[data-entrar]");
@@ -60,12 +61,13 @@
 
   const mostrar = (dentro) => {
     acceso.hidden = dentro;
-    tablero.hidden = !dentro;
+    app.hidden = !dentro;
     salir.hidden = !dentro;
   };
   const cerrarSesion = (motivo = "") => {
     borrar();
     cuerpo.replaceChildren();
+    document.dispatchEvent(new CustomEvent("panel:salio"));
     form.reset();
     aviso.textContent = motivo;
     mostrar(false);
@@ -172,7 +174,7 @@
       const hora = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
       subtitulo.textContent = `Últimos 30 días. Actualizado a las ${hora}${leer(USUARIO) ? `, sesión de ${leer(USUARIO)}` : ""}.`;
     } catch (_) {
-      if (!tablero.hidden) estado.textContent = "No pudimos cargar las métricas. Probá de nuevo en un momento.";
+      if (!app.hidden) estado.textContent = "No pudimos cargar las métricas. Probá de nuevo en un momento.";
     } finally {
       actualizar.disabled = false;
     }
@@ -210,6 +212,7 @@
       try { localStorage.setItem(EXCLUIR, "1"); } catch (_) { /* nada */ } // tus visitas dejan de contarse en este navegador
       excluir.checked = true;
       form.reset();
+      irA("metricas");
       mostrar(true);
       cargar();
     } catch (_) {
@@ -237,11 +240,35 @@
       enlace.remove();
       setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
     } catch (_) {
-      if (!tablero.hidden) estado.textContent = "No pudimos armar el Excel. Probá de nuevo en un momento.";
+      if (!app.hidden) estado.textContent = "No pudimos armar el Excel. Probá de nuevo en un momento.";
     } finally {
       exportar.disabled = false;
     }
   });
+
+  /* ---------- Pestañas ---------- */
+  const pestanas = [...document.querySelectorAll("[data-pestana]")];
+  const irA = (nombre, enfocar = false) => {
+    pestanas.forEach((p) => {
+      const activa = p.dataset.pestana === nombre;
+      p.setAttribute("aria-selected", String(activa));
+      p.tabIndex = activa ? 0 : -1;
+      if (activa && enfocar) p.focus();
+    });
+    tablero.hidden = nombre !== "metricas";
+    document.querySelectorAll("[data-vista]").forEach((v) => { v.hidden = v.dataset.vista !== nombre; });
+    if (nombre !== "metricas") document.dispatchEvent(new CustomEvent("panel:vista", { detail: nombre }));
+  };
+  pestanas.forEach((p, i) => {
+    p.addEventListener("click", () => irA(p.dataset.pestana));
+    p.addEventListener("keydown", (e) => {
+      const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (paso) { e.preventDefault(); irA(pestanas[(i + paso + pestanas.length) % pestanas.length].dataset.pestana, true); }
+      else if (e.key === "Home" || e.key === "End") { e.preventDefault(); irA(pestanas[e.key === "Home" ? 0 : pestanas.length - 1].dataset.pestana, true); }
+    });
+  });
+  // Para panel-contenido.js: la sesión y los nombres, sin repetirlos
+  window.ernestinaPanel = { token: () => leer(TOKEN), vencida: () => cerrarSesion("La sesión venció. Ingresá de nuevo."), alojamientos: ALOJAMIENTOS, irA };
 
   try { excluir.checked = localStorage.getItem(EXCLUIR) === "1"; } catch (_) { /* nada */ }
   if (leer(TOKEN)) { mostrar(true); cargar(); } else mostrar(false);
