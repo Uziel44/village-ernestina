@@ -169,6 +169,99 @@ test('un mes completo de la planilla (31 días × 14 columnas, nombres largos) e
   });
 });
 
+/* ---------- Señado / pagado ---------- */
+test('cada reserva guarda si está señada o pagada; el panel lo recibe y la web nunca lo ve', async () => {
+  const { app } = nuevo();
+  await servir(app, async base => {
+    const token = await entrar(base);
+    const celdas = { '2027-01-03': { c11: 'Ana Prueba', c12: 'Ana Prueba' }, '2027-01-04': { c11: 'Ana Prueba' }, '2027-01-20': { c1: 'Dani Inventado' } };
+    const pagos = { '2027-01-03': { c11: 'senado', c12: 'pagado' }, '2027-01-20': { c1: 'pagado' } };
+    const r = await mandar(base, token, 'PUT', '/admin/reservas/2027-01', { celdas, pagos });
+    assert.equal(r.status, 200);
+    assert.deepEqual((await r.json()).pagos, pagos);
+    const admin = await (await mandar(base, token, 'GET', '/admin/contenido')).json();
+    assert.deepEqual(admin.pagos['2027-01'], pagos);
+    const publico = await (await fetch(`${base}/api/contenido`)).json();
+    assert.equal(publico.pagos, undefined);
+    assert.ok(!/senado|pagado/.test(JSON.stringify(publico)), 'la web no debe saber nada de pagos');
+    // marcar pagos no cambia lo que la web muestra como libre u ocupado
+    const sin = nuevo();
+    await servir(sin.app, async b2 => {
+      const t2 = await entrar(b2);
+      await mandar(b2, t2, 'PUT', '/admin/reservas/2027-01', { celdas });
+      const igual = await (await fetch(`${b2}/api/contenido`)).json();
+      assert.deepEqual(publico.precios, igual.precios);
+    });
+  });
+});
+
+test('un estado sin nombre en esa celda se descarta', async () => {
+  const { app, contenido } = nuevo();
+  await servir(app, async base => {
+    const token = await entrar(base);
+    await mandar(base, token, 'PUT', '/admin/reservas/2027-01', {
+      celdas: { '2027-01-05': { c1: 'Ana Prueba' } },
+      pagos: { '2027-01-05': { c1: 'senado', c2: 'pagado' }, '2027-01-06': { c1: 'pagado' } },
+    });
+  });
+  assert.deepEqual((await contenido.leer()).pagos['2027-01'], { '2027-01-05': { c1: 'senado' } });
+});
+
+test('si el cliente no manda «pagos» se conservan los que ya había, pero no los de nombres que se borraron', async () => {
+  const { app, contenido } = nuevo();
+  await servir(app, async base => {
+    const token = await entrar(base);
+    await mandar(base, token, 'PUT', '/admin/reservas/2027-01', {
+      celdas: { '2027-01-05': { c1: 'Ana Prueba', c2: 'Beto Falso' } },
+      pagos: { '2027-01-05': { c1: 'pagado', c2: 'senado' } },
+    });
+    await mandar(base, token, 'PUT', '/admin/reservas/2027-01', { celdas: { '2027-01-05': { c1: 'Ana Prueba' } } });
+  });
+  assert.deepEqual((await contenido.leer()).pagos['2027-01'], { '2027-01-05': { c1: 'pagado' } });
+});
+
+test('mandar «pagos» vacío los borra todos', async () => {
+  const { app, contenido } = nuevo();
+  await servir(app, async base => {
+    const token = await entrar(base);
+    await mandar(base, token, 'PUT', '/admin/reservas/2027-01', { celdas: { '2027-01-05': { c1: 'Ana Prueba' } }, pagos: { '2027-01-05': { c1: 'pagado' } } });
+    await mandar(base, token, 'PUT', '/admin/reservas/2027-01', { celdas: { '2027-01-05': { c1: 'Ana Prueba' } }, pagos: {} });
+  });
+  assert.deepEqual((await contenido.leer()).pagos['2027-01'] ?? {}, {});
+});
+
+test('quitar un mes borra también sus pagos', async () => {
+  const { app, contenido } = nuevo();
+  await servir(app, async base => {
+    const token = await entrar(base);
+    await mandar(base, token, 'PUT', '/admin/reservas/2027-01', { celdas: { '2027-01-05': { c1: 'Ana Prueba' } }, pagos: { '2027-01-05': { c1: 'pagado' } } });
+    await mandar(base, token, 'DELETE', '/admin/reservas/2027-01');
+  });
+  assert.deepEqual((await contenido.leer()).pagos, {});
+});
+
+const rechazosPagos = [
+  ['estado que no existe', { '2027-01-05': { c1: 'debe' } }],
+  ['estado que no es texto', { '2027-01-05': { c1: true } }],
+  ['fecha de otro mes', { '2027-02-05': { c1: 'pagado' } }],
+  ['cabaña que no existe', { '2027-01-05': { c99: 'pagado' } }],
+  ['pagos que no es objeto', []],
+  ['fila de pagos que no es objeto', { '2027-01-05': 'pagado' }],
+];
+for (const [nombre, pagos] of rechazosPagos) {
+  test(`se rechaza en pagos: ${nombre}`, async () => {
+    const { app, contenido } = nuevo();
+    await servir(app, async base => {
+      const token = await entrar(base);
+      const r = await mandar(base, token, 'PUT', '/admin/reservas/2027-01', { celdas: { '2027-01-05': { c1: 'Ana Prueba' } }, pagos });
+      assert.equal(r.status, 400);
+    });
+    const e = await contenido.leer();
+    assert.deepEqual(e.reservas, {});
+    assert.deepEqual(e.pagos, {});
+  });
+}
+
 test('el texto de cada nombre se limpia (espacios y caracteres de control)', async () => {
   const { app, contenido } = nuevo();
   await servir(app, async base => {

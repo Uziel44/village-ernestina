@@ -28,6 +28,7 @@ const CLAVE_TEMPORADA = /^[a-z0-9-]{1,30}$/;
 const MES = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 const MAX_MESES = 36;
 const MAX_NOMBRE = 60;
+const ESTADOS_PAGO = ['senado', 'pagado'];                 // lo único que se anota de cada reserva además del nombre
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 class ContenidoError extends Error {
@@ -162,7 +163,8 @@ function crearContenidoStore({ dir }) {
     const precios = g.precios ? g.precios : JSON.parse(JSON.stringify(SEMILLA.PRECIOS));
     const unidades = Array.isArray(g.unidades) ? g.unidades : SEMILLA.UNIDADES.map(u => ({ ...u }));
     const reservas = g.reservas && typeof g.reservas === 'object' ? g.reservas : {};
-    return { alojamientos, experiencias, precios, unidades, reservas };
+    const pagos = g.pagos && typeof g.pagos === 'object' ? g.pagos : {};
+    return { alojamientos, experiencias, precios, unidades, reservas, pagos };
   };
 
   const existe = async nombre => { try { await fs.access(path.join(carpetaFotos, nombre)); return true; } catch (_) { return false; } };
@@ -216,9 +218,9 @@ function crearContenidoStore({ dir }) {
     maximos: { fotos: MAX_FOTOS, experiencias: MAX_EXPERIENCIAS, titulo: MAX_TITULO, texto: MAX_TEXTO, imagen: MAX_IMAGEN },
     leer: () => enCola(cargar),
 
-    /* Lo mismo que leer(), pero para el público: sin nombres de huéspedes y con la disponibilidad ya calculada */
+    /* Lo mismo que leer(), pero para el público: sin nombres de huéspedes ni pagos y con la disponibilidad ya calculada */
     leerPublico: () => enCola(async () => {
-      const { reservas, unidades, ...resto } = await cargar();
+      const { reservas, unidades, pagos, ...resto } = await cargar();
       return { ...resto, precios: derivarPrecios({ precios: resto.precios, unidades, reservas }) };
     }),
 
@@ -232,10 +234,13 @@ function crearContenidoStore({ dir }) {
       return estado.unidades;
     }),
 
-    /* Reemplaza un mes entero: celdas = { 'AAAA-MM-DD': { idCabaña: 'nombre y apellido' } }. Las vacías no se guardan. */
-    ponerMes: (mes, celdas) => enCola(async () => {
+    /* Reemplaza un mes entero: celdas = { 'AAAA-MM-DD': { idCabaña: 'nombre y apellido' } }. Las vacías no se guardan.
+       pagos = { 'AAAA-MM-DD': { idCabaña: 'senado' | 'pagado' } } solo se guarda para celdas con nombre. Si no se manda,
+       se conservan los que ya había (menos los de nombres que se borraron). */
+    ponerMes: (mes, celdas, pagos) => enCola(async () => {
       if (typeof mes !== 'string' || !MES.test(mes)) throw invalido('El mes no es válido.', 'mes');
       if (!celdas || typeof celdas !== 'object' || Array.isArray(celdas)) throw invalido('El cuerpo tiene que ser un objeto JSON.', 'celdas');
+      if (pagos !== undefined && (!pagos || typeof pagos !== 'object' || Array.isArray(pagos))) throw invalido('Los pagos tienen que ser un objeto JSON.', 'pagos');
       const estado = await cargar();
       if (!estado.reservas[mes] && Object.keys(estado.reservas).length >= MAX_MESES) throw invalido(`Se pueden cargar hasta ${MAX_MESES} meses.`, 'mes');
       const validos = new Set(diasDelMes(mes));
@@ -252,9 +257,26 @@ function crearContenidoStore({ dir }) {
         }
         if (Object.keys(f).length) limpio[dia] = f;
       }
+      const fuente = pagos === undefined ? (estado.pagos[mes] || {}) : pagos;
+      const limpiosPagos = {};
+      for (const [dia, fila] of Object.entries(fuente)) {
+        if (pagos !== undefined) {
+          if (!validos.has(dia)) throw invalido(`La fecha ${String(dia).slice(0, 12)} no es de ese mes.`, 'pagos');
+          if (!fila || typeof fila !== 'object' || Array.isArray(fila)) throw invalido('Una fila de pagos no es válida.', 'pagos');
+        }
+        for (const [id, valor] of Object.entries(fila)) {
+          if (pagos !== undefined) {
+            if (!ids.has(id)) throw invalido('Hay una cabaña que no existe.', 'pagos');
+            if (!ESTADOS_PAGO.includes(valor)) throw invalido('El estado de pago tiene que ser «senado» o «pagado».', 'pagos');
+          }
+          if (limpio[dia] && limpio[dia][id] && ESTADOS_PAGO.includes(valor)) (limpiosPagos[dia] ??= {})[id] = valor;   // sin nombre no hay pago
+        }
+      }
       estado.reservas[mes] = limpio;
+      estado.pagos[mes] = limpiosPagos;
+      if (!Object.keys(limpiosPagos).length) delete estado.pagos[mes];
       await guardar(estado);
-      return limpio;
+      return { celdas: limpio, pagos: limpiosPagos };
     }),
 
     /* El mes deja de contar: la web ya no muestra disponibilidad de esos días */
@@ -262,6 +284,7 @@ function crearContenidoStore({ dir }) {
       if (typeof mes !== 'string' || !MES.test(mes)) throw invalido('El mes no es válido.', 'mes');
       const estado = await cargar();
       delete estado.reservas[mes];
+      delete estado.pagos[mes];
       await guardar(estado);
     }),
 

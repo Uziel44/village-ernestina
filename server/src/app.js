@@ -103,7 +103,7 @@ function crearApp({ metricas, contenido, config }) {
       app.put('/api/admin/alojamientos/:id/fotos', requiereLogin, ruta(async (req, res) => {
         res.json({ fotos: await contenido.ponerFotos(req.params.id, (req.body || {}).fotos) });
       }));
-      app.put('/api/admin/reservas/:mes', requiereLogin, ruta(async (req, res) => res.json({ celdas: await contenido.ponerMes(req.params.mes, (req.body || {}).celdas) })));
+      app.put('/api/admin/reservas/:mes', requiereLogin, ruta(async (req, res) => res.json(await contenido.ponerMes(req.params.mes, (req.body || {}).celdas, (req.body || {}).pagos))));
       app.delete('/api/admin/reservas/:mes', requiereLogin, ruta(async (req, res) => { await contenido.quitarMes(req.params.mes); res.status(204).end(); }));
       app.put('/api/admin/unidades', requiereLogin, ruta(async (req, res) => res.json({ unidades: await contenido.ponerTipos((req.body || {}).tipos) })));
       app.put('/api/admin/precios', requiereLogin, ruta(async (req, res) => res.json(await contenido.ponerPrecios(req.body))));

@@ -319,6 +319,36 @@ button.dia:active { transform: scale(.95); }
 .planilla-tabla td input.ocupada { background: #d3dcf0; color: var(--oliva-hondo); font-weight: 600; }
 .planilla-tabla td input.ocupada.repite { color: rgb(27 35 64 / .55); font-weight: 400; background: #e3e9f6; }
 .planilla-tabla tr.finde td input:not(.ocupada) { background: rgb(240 217 176 / .25); }
+
+/* Señado / pagado: marca visible en cada reserva + barra con los dos botones para la celda elegida */
+.planilla, .planilla-tabla td { position: relative; }
+.planilla-tabla td.seleccionada { outline: 3px solid var(--ambar); outline-offset: -3px; }
+.planilla-tabla td[data-marca]::after { content: attr(data-marca); position: absolute; top: .3rem; right: .35rem; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; font: 700 .75rem/1 var(--texto); pointer-events: none; }
+.planilla-tabla td.senado::after, .marca-chip.senado { background: var(--ambar); color: var(--oliva-hondo); }
+.planilla-tabla td.pagado::after, .marca-chip.pagado { background: #2e7d4f; color: #fff; }
+.planilla-tabla td.senado input, .planilla-tabla td.pagado input { padding-right: 2rem; }
+.planilla-reserva { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0 0 .5rem; padding: .5rem .75rem; background: var(--papel); border: 1px solid rgb(27 35 64 / .14); border-radius: .8rem; }
+.reserva-texto { flex: 1 1 14rem; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+.reserva-botones { display: flex; gap: .5rem; }
+.panel .reserva-marca { display: inline-flex; align-items: center; gap: .55rem; padding: .2rem 1.1rem .2rem .7rem; }
+.marca-chip { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font: 700 .8rem/1 var(--texto); }
+.panel .reserva-marca[aria-pressed="true"] { background-color: var(--oliva-hondo); border-color: var(--oliva-hondo); color: #fff; font-weight: 700; }
+.reserva-marca[aria-pressed="true"] .marca-chip { box-shadow: 0 0 0 2px #fff; }
+.panel .reserva-marca:disabled { cursor: not-allowed; }
+.planilla-pista { margin: 0 0 .5rem; max-width: none; }
+.panel .reserva-deshacer { margin-left: auto; }
+.panel .reserva-deshacer:disabled { opacity: .4; }
+
+/* Relleno arrastrable (el cuadradito de la esquina, como en Excel) */
+.relleno-mango { position: absolute; z-index: 0; right: .2rem; bottom: .2rem; box-sizing: border-box; width: .8rem; height: .8rem; background: var(--oliva-hondo); border: 2px solid #fff; border-radius: 2px; cursor: crosshair; touch-action: none; }
+.relleno-mango::before { content: ""; position: absolute; inset: -.5rem; }
+.relleno-marco { position: absolute; z-index: 0; box-sizing: border-box; border: 2px dashed var(--oliva-hondo); border-radius: 3px; pointer-events: none; }
+.planilla.rellenando, .planilla.rellenando * { cursor: crosshair !important; user-select: none; }
+.planilla-tabla tbody tr td input.relleno-destino[class] { background: #c4d1ee; }   /* [class] sube la especificidad por encima de ocupada / repite / fin de semana */
+@media (pointer: coarse) {
+  .relleno-mango { width: 1.15rem; height: 1.15rem; }
+  .relleno-mango::before { inset: -.9rem; }
+}
 @media (max-width: 699px) {
   .planilla { max-height: 68vh; }
   .planilla-tabla thead th, .planilla-tabla td input { min-width: 7.5rem; }
