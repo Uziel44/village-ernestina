@@ -583,6 +583,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .logotipo-pie small { margin-top: .5em; font: 400 .4em/1.5 var(--texto); letter-spacing: .24em; }
 .pie ul a { display: inline-block; padding: .6rem .5rem; }
 .pie address { font-style: normal; }
+.pie .boton { min-height: 2.5rem; margin-top: .5rem; }
 .pie ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Barra fija y aviso ---------- */
@@ -743,7 +744,8 @@ html:has(.guia[open], .visor[open]) { overflow: hidden; }
 }
 
 /* ---------- Pantallas medianas y chicas ---------- */
-@media (max-width: 1020px) {
+/* El menú completo (cinco secciones, «Iniciar sesión» y «Reservar») necesita unos 1170px: debajo de 1200px pasa a hamburguesa. */
+@media (max-width: 1200px) {
   .nav-boton { display: block; }
   .menu {
     position: absolute;
@@ -764,7 +766,9 @@ html:has(.guia[open], .visor[open]) { overflow: hidden; }
     transform: none;
     transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s;
   }
+}
 
+@media (max-width: 1020px) {
   .mision, .daypass, .llegar, .consulta, .preguntas { grid-template-columns: minmax(0, 1fr); }
   .daypass-foto { max-width: 26rem; width: 100%; margin-inline: auto; }
   .pedido-lista { grid-template-columns: minmax(0, 1fr); max-width: 34rem; }
