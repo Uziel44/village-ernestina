@@ -187,7 +187,13 @@ function avisar(texto) {
   temporizadorAviso = setTimeout(() => aviso.classList.remove("visible"), 7000);
 }
 
-function abrirWhatsApp(mensaje) {
+// Métricas del panel (metricas.js). Si no está cargado o este navegador no se cuenta, no hace nada.
+const medir = (tipo, datos) => window.metrica?.(tipo, datos);
+const claveDe = (nombre) => nombre.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+// "desde" es el botón que se usó y "alojamiento" el nombre del que se consulta, si hay uno.
+function abrirWhatsApp(mensaje, desde = "otro", alojamiento = "") {
+  medir("whatsapp", { id: desde, alojamiento: alojamiento && claveDe(alojamiento) });
   const numero = CONTACTO.whatsapp.replace(/\D/g, "");
   if (numero) {
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener");
@@ -204,7 +210,8 @@ document.addEventListener("click", (evento) => {
   const enlace = evento.target.closest("[data-whatsapp]");
   if (!enlace) return;
   evento.preventDefault();
-  abrirWhatsApp(enlace.dataset.whatsapp);
+  const desde = enlace.closest(".daypass") ? "daypass" : enlace.closest(".pedido") ? "pedidos" : enlace.closest(".pie") ? "pie" : "otro";
+  abrirWhatsApp(enlace.dataset.whatsapp, desde);
 });
 
 /* ---------- Tarifas ---------- */
@@ -656,7 +663,7 @@ function activarReservas() {
         d.alojamiento && `Alojamiento: ${d.alojamiento}`,
         d.comentario?.trim() && `Comentario: ${d.comentario.trim()}`,
       ];
-      abrirWhatsApp(lineas.filter(Boolean).join("\n"));
+      abrirWhatsApp(lineas.filter(Boolean).join("\n"), "consulta", d.alojamiento);
     });
   });
 }
@@ -1039,7 +1046,9 @@ function activarDisponibilidad() {
         `Check-in: ${aTexto(llegada)}`,
         `Check-out: ${aTexto(salida)}`,
         `Huéspedes: ${personas.value}`,
-      ].join("\n")
+      ].join("\n"),
+      "disponibilidad",
+      a.nombre
     );
   });
 
@@ -1058,6 +1067,7 @@ function activarDisponibilidad() {
     clearTimeout(temporizador);
     a = alojamiento;
     boton = quien;
+    medir("disponibilidad", { id: claveDe(a.nombre) });
     boton.setAttribute("aria-expanded", "true");
     llegada = salida = "";
     // Arranca en el mes con disponibilidad publicada; si no hay, en el primero.
@@ -1123,6 +1133,7 @@ function activarFicha() {
     if (quien === boton) return cerrarFicha();
     clearTimeout(temporizador);
     elegido = a;
+    medir("alojamiento", { id: claveDe(a.nombre) });
     if (boton) marcar(boton, false);
     boton = quien;
     marcar(boton, true);
@@ -1227,7 +1238,7 @@ function activarGuia() {
     boton.addEventListener("click", () => {
       const mensaje = armarMensaje(a);
       guia.close(); // si no, el aviso queda tapado
-      abrirWhatsApp(mensaje);
+      abrirWhatsApp(mensaje, "guia", a?.nombre);
     });
     return boton;
   };
@@ -1356,6 +1367,7 @@ function activarGuia() {
   guia.addEventListener("click", (e) => e.target === guia && guia.close()); // clic afuera
 
   abrirGuia = (datos) => {
+    medir("clic", { id: "buscar" });
     const adultos = Number(datos.adultos) || 2;
     const ninos = Number(datos.ninos) || 0;
     const personas = Math.min(8, Math.max(2, adultos + ninos));

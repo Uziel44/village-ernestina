@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · Ernestina Village</title>
+  <meta name="theme-color" content="#222B47">
+  <!-- Página privada: fuera de Google y sin métricas (no cuenta sus propias visitas). -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/isotipo-oscuro.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Source+Sans+3:wght@300;400;600;700&family=Cinzel:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body class="panel">
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="nav">
+    <a class="marca" href="index.html">
+      <img src="img/isotipo-claro.png" alt="" width="52" height="33">
+      <span class="logotipo">
+        <svg viewBox="0 0 356 78" aria-hidden="true"><path d="M3 75L112 10L218 75M174 43L241 3L353 75"/></svg>
+        <span class="logotipo-nombre">Ernestina</span>
+        <span class="logotipo-village">Village</span>
+      </span>
+    </a>
+    <div class="panel-nav">
+      <a href="index.html">Ver la web</a>
+      <button class="boton boton-linea" type="button" data-salir hidden>Salir</button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Acceso -->
+    <section class="acceso" data-acceso aria-labelledby="acceso-titulo">
+      <form class="acceso-caja" data-form novalidate>
+        <h1 id="acceso-titulo">Panel de métricas</h1>
+        <p>Ingresá con tu usuario y contraseña para ver cómo se usa la web.</p>
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+        <label for="clave">Contraseña</label>
+        <div class="acceso-clave">
+          <input id="clave" name="password" type="password" autocomplete="current-password" maxlength="200" required>
+          <button type="button" data-ver aria-controls="clave" aria-pressed="false">Mostrar</button>
+        </div>
+        <p class="aviso-panel" role="alert" data-acceso-aviso></p>
+        <button class="boton boton-ambar" type="submit" data-entrar>Entrar</button>
+      </form>
+    </section>
+
+    <!-- Métricas (panel.js las arma) -->
+    <div class="tablero" data-tablero hidden>
+      <div class="tablero-cabeza">
+        <div>
+          <h1>Cómo se usa la web</h1>
+          <p data-subtitulo>Últimos 30 días</p>
+        </div>
+        <div class="tablero-acciones">
+          <button class="boton boton-linea" type="button" data-actualizar>Actualizar</button>
+          <button class="boton boton-oliva" type="button" data-exportar>Descargar Excel</button>
+          <label class="tablero-excluir"><input type="checkbox" data-excluir> No contar mis visitas en este navegador</label>
+        </div>
+      </div>
+      <p class="aviso-panel" role="status" data-estado></p>
+      <div data-cuerpo></div>
+    </div>
+
+    <noscript><p class="tablero">Para ver el panel hace falta activar JavaScript en el navegador.</p></noscript>
+  </main>
+
+  <script src="panel.js"></script>
+</body>
+</html>

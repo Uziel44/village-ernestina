@@ -1,0 +1,101 @@
+/* Panel de métricas. Los colores, las letras y los botones salen de style.css. */
+.panel { --dato: #4a69ad; background: var(--crema); min-height: 100vh; }
+.panel .boton { min-height: 2.75rem; background-color: transparent; }
+.panel .boton-linea { color: inherit; }
+.panel .boton-ambar { background-color: var(--ambar); }
+.panel .boton-oliva { background-color: var(--oliva); }
+.panel .boton:disabled { opacity: .6; cursor: progress; }
+.panel-nav { display: flex; align-items: center; gap: 1.25rem; }
+.panel-nav a { text-decoration: none; }
+.aviso-panel { margin: .25rem 0; color: #8a2f0f; font-weight: 600; }
+.aviso-panel:empty { margin: 0; }
+
+/* ---------- Acceso ---------- */
+.acceso {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 4.5rem);
+  padding: 2rem var(--margen);
+  background: linear-gradient(rgb(34 43 71 / .82), rgb(34 43 71 / .66)), url("img/21.jpeg") center / cover no-repeat;
+}
+.acceso-caja { display: flex; flex-direction: column; width: min(100%, 24rem); padding: 2rem; background: var(--papel); border-radius: 1.25rem; }
+.acceso-caja h1 { font-size: 1.9rem; margin-bottom: .6rem; }
+.acceso-caja label { font-weight: 600; margin: .75rem 0 .25rem; }
+.acceso-caja input { width: 100%; min-width: 0; min-height: 3rem; padding: .5rem .8rem; font: inherit; color: inherit; background: #fff; border: 1px solid rgb(47 58 20 / .35); border-radius: .6rem; }
+.acceso-clave { position: relative; }
+.acceso-clave input { padding-right: 6rem; }
+.acceso-clave button { position: absolute; inset: 0 0 0 auto; padding: 0 1rem; font: 600 .95rem var(--texto); color: var(--oliva); background: none; border: 0; cursor: pointer; }
+.acceso-caja .boton { margin-top: 1rem; }
+
+/* ---------- Tablero ---------- */
+.tablero { max-width: 70rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) var(--margen) 4rem; }
+.tablero-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+.tablero-cabeza h1 { font-size: clamp(2rem, 4vw, 2.75rem); }
+.tablero-cabeza p { margin: .35rem 0 0; }
+.tablero-acciones { display: grid; grid-template-columns: auto auto; justify-content: end; gap: .6rem; }
+.tablero-excluir { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: .45rem; font-size: .95rem; }
+.tablero-excluir input { flex-shrink: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--oliva); }
+
+.hoja { background: var(--papel); border-radius: 1.25rem; padding: clamp(1.1rem, 2.5vw, 1.75rem); margin-bottom: 1rem; min-width: 0; }
+.hoja h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+.hojas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.vacio { margin: 0; opacity: .8; }
+
+/* La cifra que más importa va grande, y el resto en una lista al lado. */
+.resumen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1.5rem 2.5rem; align-items: center; background: var(--crepusculo); color: var(--papel); }
+.resumen-cifra { margin: 0; font: 500 clamp(4rem, 10vw, 6.5rem)/1 var(--display); color: var(--arena); }
+.resumen-pie { margin: .4rem 0 0; font-size: 1.15rem; line-height: 1.35; }
+.resumen dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1.5rem; margin: 0; }
+.resumen dl > div { display: flex; flex-direction: column; padding: .7rem 0; border-top: 1px solid rgb(251 248 242 / .22); }
+.resumen dt { order: 2; font-size: .95rem; line-height: 1.3; }
+.resumen dd { margin: 0; font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+.resumen small { order: 3; font-size: .85rem; opacity: .75; }
+
+/* ---------- Visitas por día: una sola serie, así que no lleva leyenda ---------- */
+.columnas { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 2px; height: 13rem; margin: 0; padding: 0; list-style: none; }
+.columnas li { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+.columnas-pista { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; align-self: stretch; justify-self: stretch; padding-top: 1.4rem; border-bottom: 1px solid rgb(47 58 20 / .3); }
+.columnas-barra { position: relative; width: min(70%, 2.25rem); height: var(--alto); background: var(--dato); border-radius: 4px 4px 0 0; }
+.columnas-cifra { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: .85rem; font-weight: 700; line-height: 1.4; }
+.columnas-dia { padding-top: .35rem; font-size: .75rem; white-space: nowrap; }
+.columnas li:hover .columnas-barra, .columnas li:focus-visible .columnas-barra { background: var(--crepusculo); }
+.globo { position: absolute; bottom: calc(100% - 1rem); left: 50%; z-index: 2; transform: translateX(-50%); padding: .5rem .75rem; font-size: .85rem; line-height: 1.4; white-space: pre; background: var(--crepusculo); color: var(--papel); border-radius: .5rem; pointer-events: none; visibility: hidden; }
+.columnas li:nth-child(-n+3) .globo { left: 0; transform: none; }
+.columnas li:nth-last-child(-n+3) .globo { left: auto; right: 0; transform: none; }
+.columnas li:hover .globo, .columnas li:focus-visible .globo { visibility: visible; }
+
+/* ---------- Rankings ---------- */
+.ranking { margin: 0; padding: 0; list-style: none; }
+.ranking li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .45rem 0; }
+.ranking-nombre { overflow-wrap: anywhere; line-height: 1.35; }
+.ranking-cifra { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ranking-barra { grid-column: 1 / -1; height: 6px; width: var(--ancho); min-width: 4px; background: var(--dato); border-radius: 0 4px 4px 0; }
+
+/* ---------- Tablas ---------- */
+.tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla th, .tabla td { padding: .5rem 0 .5rem .75rem; text-align: right; border-bottom: 1px solid rgb(47 58 20 / .14); vertical-align: top; }
+.tabla th:first-child, .tabla td:first-child { padding-left: 0; text-align: left; }
+.tabla th { font-size: .85rem; line-height: 1.25; vertical-align: bottom; }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 699px) {
+  .panel-nav { gap: .75rem; }
+  .tablero-acciones, .tablero-excluir { justify-content: flex-start; }
+  .resumen { grid-template-columns: minmax(0, 1fr); }
+  .resumen dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* En el celular entra la fecha de por medio; la última (hoy) siempre se ve. */
+  .columnas li:nth-child(odd) .columnas-dia { visibility: hidden; }
+  .columnas-dia { font-size: .7rem; }
+  .tabla { font-size: .95rem; }
+  .tabla th { font-size: .75rem; }
+}
+
+/* Para que el logo y «Salir» entren en una sola línea. */
+@media (max-width: 479px) {
+  .panel .nav { padding-inline: 1rem; gap: .5rem; }
+  .panel .marca { gap: .5rem; }
+  .panel .marca img { width: 38px; height: auto; }
+  .panel .logotipo { font-size: .95rem; }
+  .panel-nav { font-size: .95rem; }
+  .panel-nav .boton { padding-inline: .8rem; }
+}

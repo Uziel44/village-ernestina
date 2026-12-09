@@ -215,7 +215,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7rem, 40%)), 1fr));
   max-width: 34rem;
   padding: 1rem 1.25rem 1.25rem;
-  background: var(--papel);
+  background: rgb(251 248 242 / .88); /* --papel apenas transparente: se adivina el video. Más bajo = más transparente. */
   border-radius: 22px;
 }
 .reserva-portada .boton { grid-column: 1 / -1; }
