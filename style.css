@@ -939,12 +939,15 @@ html:has(.chat[open]) .chat-abrir { visibility: hidden; }
 .chat-opcion img { grid-row: 1 / span 5; width: 3.75rem; height: 3.75rem; object-fit: cover; border-radius: 10px; }
 .chat-opcion:not(:disabled):active { transform: scale(.98); }
 @media (hover: hover) { .chat-opcion:not(:disabled):hover { border-color: var(--oliva); } }
-.chat-opcion:disabled { cursor: not-allowed; opacity: .6; }
+.chat-opcion.sin-lugar { background: rgb(255 255 255 / .55); border-style: dashed; } /* sin lugar en sus fechas: se puede tocar para ver sus días libres */
 .chat-opcion-nombre { font: 500 1.1rem/1.2 var(--display); }
 .chat-opcion-dato { font-size: .9rem; color: var(--oliva-claro); }
 .chat-opcion-precio { margin-top: .25rem; font-weight: 700; }
 .chat-opcion-estado { margin-top: .1rem; font-size: .85rem; font-weight: 600; color: #1d6b3f; }
 .chat-opcion.sin-lugar .chat-opcion-estado { color: #9c2f14; }
+.chat-opcion-pista { margin-top: .15rem; font-size: .85rem; font-weight: 600; color: var(--oliva); text-decoration: underline; }
+.chat-subtitulo { margin: .3rem 0 0; font-size: .95rem; font-weight: 600; color: var(--oliva); }
+.chat-opciones > .boton { width: 100%; }
 .chat-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1rem; }
 .chat-final { display: grid; gap: .75rem; }
 .chat-resumen { display: grid; gap: .7rem; margin: 0; padding: .9rem 1rem; background: #fff; border: 1px solid rgb(34 43 71 / .12); border-radius: 16px; }

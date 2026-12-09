@@ -702,6 +702,7 @@ function activarReservas() {
 
 let abrirFicha;
 let cerrarFicha;
+let mesPedido = ""; // "2027-01": el calendario de disponibilidad abre en ese mes (lo usa mostrarDisponibilidad)
 
 // Lugares de la ronda para n fotos en un ancho W. El 0 es el centro y los demás siguen el reloj.
 function lugaresRonda(n, W) {
@@ -1111,6 +1112,8 @@ function activarDisponibilidad() {
     llegada = salida = "";
     // Arranca en el mes con disponibilidad publicada; si no hay, en el primero.
     mes = a.libres.length ? Math.max(0, meses.indexOf(PUBLICADO.desde.slice(0, 7))) : 0;
+    if (mesPedido && meses.includes(mesPedido)) mes = meses.indexOf(mesPedido);
+    mesPedido = "";
     personas.replaceChildren(...Array.from({ length: a.capacidad }, (_, i) => crear("option", { textContent: i + 1 })));
     personas.value = String(Math.min(2, a.capacidad));
     caja.hidden = false;
@@ -1222,6 +1225,21 @@ function activarFicha() {
   $(".ficha-cerrar", ficha).addEventListener("click", () => cerrarFicha());
   ficha.addEventListener("keydown", (e) => e.key === "Escape" && cerrarFicha());
   addEventListener("resize", () => boton && colocar());
+}
+
+// Lleva a la tarjeta del alojamiento, abre su ficha y el calendario «Ver disponibilidad» (el mismo de siempre),
+// en el mes que se buscaba. Así se ven los días libres con las mismas reglas que en cualquier ficha.
+function mostrarDisponibilidad(a, mes = "") {
+  const tarjeta = $$("#lista-alojamientos .tarjeta")[ALOJAMIENTOS.indexOf(a)];
+  if (!tarjeta) return;
+  if (tarjeta.hidden) $('.filtro button[data-personas="0"]')?.click(); // un filtro de huéspedes la tenía escondida
+  const ver = $(".tarjeta-botones button", tarjeta);
+  if (ver.getAttribute("aria-expanded") !== "true") abrirFicha(a, ver);
+  const consultar = $(".ficha-acciones .boton-ambar", $(".ficha"));
+  if (consultar && consultar.getAttribute("aria-expanded") !== "true") {
+    mesPedido = mes;
+    consultar.click();
+  }
 }
 
 /* ---------- Guía para elegir alojamiento ---------- */
@@ -1445,7 +1463,8 @@ function activarGuia() {
 function activarChat() {
   const hoy = aISO(new Date());
   const NS = "http://www.w3.org/2000/svg";
-  const nuevo = () => ({ paso: 0, adultos: 2, ninos: 0, llegada: "", salida: "", alojamiento: undefined }); // alojamiento: undefined sin responder, null «todavía no sé»
+  // alojamiento: undefined sin responder, null «todavía no sé». sinLugar: el que tocó sin lugar en sus fechas (se le muestran los días libres y otras opciones).
+  const nuevo = () => ({ paso: 0, adultos: 2, ninos: 0, llegada: "", salida: "", alojamiento: undefined, sinLugar: null });
   let r = nuevo();
   let empezada = false;
 
@@ -1528,7 +1547,7 @@ function activarChat() {
   // ----- Piezas -----
   const burbuja = (texto, quien) => crear("p", { className: `chat-msj chat-${quien}`, textContent: texto });
   const avanzar = (cambios) => {
-    Object.assign(r, cambios);
+    Object.assign(r, { sinLugar: null }, cambios);
     r.paso += 1;
     dibujar();
   };
@@ -1585,19 +1604,43 @@ function activarChat() {
       crear("span", { className: "chat-opcion-dato", textContent: a.detalle }),
       crear("span", { className: "chat-opcion-precio", textContent: p.valor }),
       ...(p.detalle ? [crear("span", { className: "chat-opcion-dato", textContent: p.detalle })] : []),
-      ...(disponibilidad(a) ? [crear("span", { className: "chat-opcion-estado", textContent: disponibilidad(a) })] : []));
-    b.disabled = sinLugar;
-    b.addEventListener("click", () => avanzar({ alojamiento: a }));
+      ...(disponibilidad(a) ? [crear("span", { className: "chat-opcion-estado", textContent: disponibilidad(a) })] : []),
+      ...(sinLugar ? [crear("span", { className: "chat-opcion-pista", textContent: "Tocá para ver sus días libres" })] : []));
+    // Sin lugar en sus fechas no se elige: se le muestran los días libres de ese alojamiento y otras opciones.
+    b.addEventListener("click", () => (sinLugar ? ((r.sinLugar = a), dibujar()) : avanzar({ alojamiento: a })));
     return b;
   };
 
+  // Lo que sigue a tocar un alojamiento sin lugar: ir a su calendario (el de la ficha) u otra opción que sí tiene lugar.
+  const controlesSinLugar = () => {
+    const a = r.sinLugar;
+    const libres = opciones().filter((o) => o !== a && estaLibre(o, r.llegada, r.salida) === true);
+    const ver = crear("button", { type: "button", className: "boton boton-oliva", textContent: "Ver sus días libres en el calendario" });
+    ver.addEventListener("click", () => {
+      dialogo.close(); // si no, la página queda trabada detrás
+      requestAnimationFrame(() => mostrarDisponibilidad(a, r.llegada.slice(0, 7)));
+    });
+    const otrasFechas = boton("guia-enlace", "");
+    otrasFechas.textContent = "Probar con otras fechas";
+    otrasFechas.addEventListener("click", () => { Object.assign(r, { paso: 1, sinLugar: null }); dibujar(); });
+    const lista = boton("guia-enlace", "");
+    lista.textContent = "Volver a la lista";
+    lista.addEventListener("click", () => { r.sinLugar = null; dibujar(); });
+    return crear("div", { className: "chat-opciones" },
+      ver,
+      crear("p", { className: "chat-subtitulo", textContent: libres.length ? "En esas fechas sí figuran libres:" : `Ningún otro alojamiento para ${textoPersonas()} figura libre en esas fechas.` }),
+      ...libres.map(tarjeta),
+      crear("div", { className: "chat-acciones" }, otrasFechas, lista));
+  };
+
   const controlesAlojamiento = () => {
+    if (r.sinLugar) return controlesSinLugar();
     const lista = opciones();
     const otras = crear("div", { className: "chat-acciones" });
     if (r.llegada) {
       const otrasFechas = boton("guia-enlace", "");
       otrasFechas.textContent = "Probar con otras fechas";
-      otrasFechas.addEventListener("click", () => { r.paso = 1; dibujar(); });
+      otrasFechas.addEventListener("click", () => { r.paso = 1; r.sinLugar = null; dibujar(); });
       otras.append(otrasFechas);
     }
     const noSe = boton("guia-enlace", "");
@@ -1640,6 +1683,8 @@ function activarChat() {
     if (r.llegada && !lista.some(hayLugar)) return "En esas fechas no figura disponibilidad. Podés probar con otras fechas o consultarnos igual.";
     return `Para ${textoPersonas()}${r.llegada ? " en esas fechas" : ""}, esto es lo que tenemos:`;
   };
+  // Mismas palabras que la guía: en qué meses y qué días tiene libres ese alojamiento.
+  const textoSinLugar = (a) => `${a.nombre} no figura libre en esas fechas. En ${mesesLibres(a)} está disponible: ${fechasLargas(a).join(", ").toLowerCase()}.`;
   const PREGUNTAS = [() => "¿Cuántas personas son?", () => "¿En qué fechas querés venir?", preguntaAlojamiento, () => "Listo, esto es lo que vas a consultar."];
   const RESPUESTAS = [textoHuespedes, textoFechas, () => (r.alojamiento ? r.alojamiento.nombre : opciones().length ? "Todavía no sé cuál" : "Consultar igual")];
   const CONTROLES = [controlesPersonas, controlesFechas, controlesAlojamiento, controlesResumen];
@@ -1647,7 +1692,10 @@ function activarChat() {
   function dibujar(enfocar = true) {
     const nodos = [burbuja("¡Hola! Te ayudo a armar tu consulta. Al final la enviás por WhatsApp.", "bot")];
     for (let i = 0; i < r.paso; i++) nodos.push(burbuja(PREGUNTAS[i](), "bot"), burbuja(RESPUESTAS[i](), "yo"));
-    const pregunta = burbuja(PREGUNTAS[r.paso](), "bot");
+    // Tocó uno sin lugar: queda su nombre como respuesta y la pregunta nueva dice qué días tiene libres.
+    const desvio = r.paso === 2 && r.sinLugar;
+    if (desvio) nodos.push(burbuja(PREGUNTAS[2](), "bot"), burbuja(r.sinLugar.nombre, "yo"));
+    const pregunta = burbuja(desvio ? textoSinLugar(r.sinLugar) : PREGUNTAS[r.paso](), "bot");
     pregunta.tabIndex = -1;
     nodos.push(pregunta, CONTROLES[r.paso]());
     cuerpo.replaceChildren(...nodos);
@@ -1674,7 +1722,11 @@ function activarChat() {
     dialogo.showModal();
     dibujar();
   });
-  volver.addEventListener("click", () => { r.paso = Math.max(0, r.paso - 1); dibujar(); });
+  volver.addEventListener("click", () => {
+    if (r.sinLugar) r.sinLugar = null; // vuelve a la lista, no a la pregunta anterior
+    else r.paso = Math.max(0, r.paso - 1);
+    dibujar();
+  });
   cerrar.addEventListener("click", () => dialogo.close());
   dialogo.addEventListener("click", (e) => e.target === dialogo && dialogo.close()); // clic afuera
 }
