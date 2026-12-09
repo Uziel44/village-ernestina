@@ -242,7 +242,7 @@ document.addEventListener("click", (evento) => {
   const enlace = evento.target.closest("[data-whatsapp]");
   if (!enlace) return;
   evento.preventDefault();
-  const desde = enlace.closest(".daypass") ? "daypass" : enlace.closest(".servicios") ? "servicios" : enlace.closest(".pie") ? "pie" : "otro";
+  const desde = enlace.closest(".portada") ? "portada" : enlace.closest(".daypass") ? "daypass" : enlace.closest(".servicios") ? "servicios" : enlace.closest(".pie") ? "pie" : "otro";
   abrirWhatsApp(enlace.dataset.whatsapp, desde);
 });
 

@@ -78,12 +78,12 @@
       <div data-cuerpo></div>
     </div>
 
-    <!-- Días libres y ocupados de cada alojamiento (panel-precios.js) -->
-    <section class="tablero" id="vista-disponibilidad" role="tabpanel" aria-labelledby="pest-disponibilidad" data-vista="disponibilidad" hidden>
+    <!-- Planilla de reservas por cabaña (panel-reservas.js) -->
+    <section class="tablero tablero-ancho" id="vista-disponibilidad" role="tabpanel" aria-labelledby="pest-disponibilidad" data-vista="disponibilidad" hidden>
       <div class="tablero-cabeza">
         <div>
           <h1>Disponibilidad</h1>
-          <p>Elegí el alojamiento y marcá los días que están alquilados. Cada día es una noche. La web muestra lo que guardes, sin esperar un deploy.</p>
+          <p>Igual que tu planilla: una fila por día y una columna por cabaña, con el nombre y apellido de quien reservó. Podés copiar celdas de Excel y pegarlas acá. Una celda vacía es una cabaña libre.</p>
         </div>
         <div class="tablero-acciones"><button class="boton boton-oliva" type="button" data-guardar>Guardar cambios</button></div>
       </div>
@@ -169,5 +169,6 @@
   <script src="panel.js"></script>
   <script src="panel-contenido.js"></script>
   <script src="panel-precios.js"></script>
+  <script src="panel-reservas.js"></script>
 </body>
 </html>

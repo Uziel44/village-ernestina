@@ -46,4 +46,13 @@ const PRECIOS = {
   },
 };
 
-module.exports = { ALOJAMIENTOS, EXPERIENCIAS, PRECIOS };
+// Las unidades de la planilla de reservas y de qué tipo de alojamiento es cada una (se puede cambiar desde el panel).
+// Suite = cabañas 11 y 12 por descarte: es lo que queda después de asignar las demás.
+const UNIDADES = [
+  ...[['departamento-de-2-dormitorios'], ['duplex-para-4'], ['duplex-para-4'], ['duplex-para-7'], ['duplex-con-parrilla'], ['duplex-con-parrilla'], ['duplex-con-parrilla'], ['duplex-con-parrilla'], ['departamento-de-1-dormitorio'], ['departamento-de-1-dormitorio'], ['suite'], ['suite']]
+    .map(([tipo], i) => ({ id: `c${i + 1}`, nombre: `Cabaña ${i + 1}`, tipo })),
+  { id: 'villa', nombre: 'Villa privada', tipo: 'villa-privada' },
+  { id: 'daypass', nombre: 'Day pass', tipo: null },
+];
+
+module.exports = { ALOJAMIENTOS, EXPERIENCIAS, PRECIOS, UNIDADES };

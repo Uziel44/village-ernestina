@@ -153,6 +153,8 @@ a { color: inherit; }
 }
 .portada-texto h1 { max-width: 14ch; margin-bottom: .75rem; }
 .portada-texto p { font-size: 1.2rem; max-width: 42ch; margin: 0; }
+.portada-texto .portada-consulta { margin-top: .75rem; font-size: 1rem; }
+.portada-consulta a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .video-pausa {
   position: absolute;
   top: 1rem;

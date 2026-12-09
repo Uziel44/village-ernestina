@@ -32,6 +32,7 @@ function crearApp({ metricas, contenido, config }) {
   app.use(helmet());
   app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(['/api/metricas', '/api/login'], express.json({ limit: '4kb' }));      // lo público, bien chico
+  app.use('/api/admin/reservas', express.json({ limit: '64kb' }));              // un mes de la planilla (hasta ~14 columnas por 31 días)
   app.use(express.json({ limit: '16kb' }));
   const ruta = fn => (req, res, next) => fn(req, res).catch(next);
 
@@ -46,7 +47,7 @@ function crearApp({ metricas, contenido, config }) {
 
   // Lo que lee la web pública (sin sesión). Si el servidor no tiene el almacén, la web usa lo que trae escrito.
   if (contenido) {
-    app.get('/api/contenido', ruta(async (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(await contenido.leer()); }));
+    app.get('/api/contenido', ruta(async (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(await contenido.leerPublico()); }));
     app.get('/api/fotos/:nombre', (req, res) => {
       const archivo = contenido.rutaImagen(req.params.nombre);
       if (!archivo) return res.status(404).json({ error: 'No existe.' });
@@ -102,6 +103,9 @@ function crearApp({ metricas, contenido, config }) {
       app.put('/api/admin/alojamientos/:id/fotos', requiereLogin, ruta(async (req, res) => {
         res.json({ fotos: await contenido.ponerFotos(req.params.id, (req.body || {}).fotos) });
       }));
+      app.put('/api/admin/reservas/:mes', requiereLogin, ruta(async (req, res) => res.json({ celdas: await contenido.ponerMes(req.params.mes, (req.body || {}).celdas) })));
+      app.delete('/api/admin/reservas/:mes', requiereLogin, ruta(async (req, res) => { await contenido.quitarMes(req.params.mes); res.status(204).end(); }));
+      app.put('/api/admin/unidades', requiereLogin, ruta(async (req, res) => res.json({ unidades: await contenido.ponerTipos((req.body || {}).tipos) })));
       app.put('/api/admin/precios', requiereLogin, ruta(async (req, res) => res.json(await contenido.ponerPrecios(req.body))));
       app.post('/api/admin/experiencias', requiereLogin, ruta(async (req, res) => res.status(201).json(await contenido.crearExperiencia(req.body))));
       app.put('/api/admin/experiencias/:id', requiereLogin, ruta(async (req, res) => res.json(await contenido.actualizarExperiencia(req.params.id, req.body))));

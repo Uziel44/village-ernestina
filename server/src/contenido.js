@@ -25,6 +25,9 @@ const MAX_TRAMOS = 40;
 const MAX_PRECIO = 100000000;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const CLAVE_TEMPORADA = /^[a-z0-9-]{1,30}$/;
+const MES = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+const MAX_MESES = 36;
+const MAX_NOMBRE = 60;
 const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 class ContenidoError extends Error {
@@ -102,6 +105,36 @@ function validarPrecios(c) {
   }
   return { publicado: { desde: pub.desde, hasta: pub.hasta }, temporadas, alojamientos };
 }
+/* ---------- Reservas por cabaña (planilla) ---------- */
+const sumarDias = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const ultimoDiaDelMes = mes => { const [a, m] = mes.split('-').map(Number); return sumarDias(`${m === 12 ? a + 1 : a}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01`, -1); };
+const diasDelMes = mes => { const lista = []; for (let d = `${mes}-01`, fin = ultimoDiaDelMes(mes); d <= fin; d = sumarDias(d, 1)) lista.push(d); return lista; };
+
+/* Lo que ve la web: sin nombres. Para cada tipo con cabañas asignadas, una noche está libre si alguna de sus cabañas no tiene nombre.
+   Solo cuentan los meses que se cargaron; el rango publicado va del primero al último. Sin meses cargados, queda lo de «Precios». */
+function derivarPrecios(estado) {
+  const p = JSON.parse(JSON.stringify(estado.precios));
+  const meses = Object.keys(estado.reservas).sort();
+  if (!meses.length) return p;
+  const desde = `${meses[0]}-01`;
+  const hasta = ultimoDiaDelMes(meses[meses.length - 1]);
+  p.publicado = { desde, hasta };
+  for (const id of Object.keys(p.alojamientos)) {
+    const unidades = estado.unidades.filter(u => u.tipo === id);
+    if (!unidades.length) continue;                                             // sin cabañas asignadas: se queda lo de siempre
+    const tramos = [];
+    let abierto = null;
+    for (let dia = desde; dia <= hasta; dia = sumarDias(dia, 1)) {
+      const mes = estado.reservas[dia.slice(0, 7)];
+      const libre = !!mes && unidades.some(u => !(mes[dia] && mes[dia][u.id]));
+      if (libre) { if (!abierto) abierto = dia; }
+      else if (abierto) { tramos.push([abierto, dia]); abierto = null; }
+    }
+    if (abierto) tramos.push([abierto, '']);
+    p.alojamientos[id].libres = tramos.slice(0, MAX_TRAMOS);
+  }
+  return p;
+}
 
 function crearContenidoStore({ dir }) {
   const archivoJson = path.join(dir, 'contenido.json');
@@ -127,7 +160,9 @@ function crearContenidoStore({ dir }) {
       alojamientos[id] = Array.isArray(mias) && mias.length ? [...mias] : [...SEMILLA.ALOJAMIENTOS[id]];
     }
     const precios = g.precios ? g.precios : JSON.parse(JSON.stringify(SEMILLA.PRECIOS));
-    return { alojamientos, experiencias, precios };
+    const unidades = Array.isArray(g.unidades) ? g.unidades : SEMILLA.UNIDADES.map(u => ({ ...u }));
+    const reservas = g.reservas && typeof g.reservas === 'object' ? g.reservas : {};
+    return { alojamientos, experiencias, precios, unidades, reservas };
   };
 
   const existe = async nombre => { try { await fs.access(path.join(carpetaFotos, nombre)); return true; } catch (_) { return false; } };
@@ -180,6 +215,56 @@ function crearContenidoStore({ dir }) {
   return {
     maximos: { fotos: MAX_FOTOS, experiencias: MAX_EXPERIENCIAS, titulo: MAX_TITULO, texto: MAX_TEXTO, imagen: MAX_IMAGEN },
     leer: () => enCola(cargar),
+
+    /* Lo mismo que leer(), pero para el público: sin nombres de huéspedes y con la disponibilidad ya calculada */
+    leerPublico: () => enCola(async () => {
+      const { reservas, unidades, ...resto } = await cargar();
+      return { ...resto, precios: derivarPrecios({ precios: resto.precios, unidades, reservas }) };
+    }),
+
+    ponerTipos: tipos => enCola(async () => {
+      if (!tipos || typeof tipos !== 'object' || Array.isArray(tipos)) throw invalido('El cuerpo tiene que ser un objeto JSON.');
+      const estado = await cargar();
+      for (const id of Object.keys(tipos)) if (!estado.unidades.some(u => u.id === id)) throw invalido('Hay una cabaña que no existe.', 'tipos');
+      for (const t of Object.values(tipos)) if (t !== null && !Object.hasOwn(SEMILLA.ALOJAMIENTOS, t)) throw invalido('Hay un tipo de alojamiento que no existe.', 'tipos');
+      estado.unidades = estado.unidades.map(u => (Object.hasOwn(tipos, u.id) ? { ...u, tipo: tipos[u.id] } : u));
+      await guardar(estado);
+      return estado.unidades;
+    }),
+
+    /* Reemplaza un mes entero: celdas = { 'AAAA-MM-DD': { idCabaña: 'nombre y apellido' } }. Las vacías no se guardan. */
+    ponerMes: (mes, celdas) => enCola(async () => {
+      if (typeof mes !== 'string' || !MES.test(mes)) throw invalido('El mes no es válido.', 'mes');
+      if (!celdas || typeof celdas !== 'object' || Array.isArray(celdas)) throw invalido('El cuerpo tiene que ser un objeto JSON.', 'celdas');
+      const estado = await cargar();
+      if (!estado.reservas[mes] && Object.keys(estado.reservas).length >= MAX_MESES) throw invalido(`Se pueden cargar hasta ${MAX_MESES} meses.`, 'mes');
+      const validos = new Set(diasDelMes(mes));
+      const ids = new Set(estado.unidades.map(u => u.id));
+      const limpio = {};
+      for (const [dia, fila] of Object.entries(celdas)) {
+        if (!validos.has(dia)) throw invalido(`La fecha ${String(dia).slice(0, 12)} no es de ese mes.`, 'celdas');
+        if (!fila || typeof fila !== 'object' || Array.isArray(fila)) throw invalido('Una fila no es válida.', 'celdas');
+        const f = {};
+        for (const [id, nombre] of Object.entries(fila)) {
+          if (!ids.has(id)) throw invalido('Hay una cabaña que no existe.', 'celdas');
+          const n = limpiarTexto(nombre, MAX_NOMBRE, 'celdas', 'Cada nombre');
+          if (n) f[id] = n;
+        }
+        if (Object.keys(f).length) limpio[dia] = f;
+      }
+      estado.reservas[mes] = limpio;
+      await guardar(estado);
+      return limpio;
+    }),
+
+    /* El mes deja de contar: la web ya no muestra disponibilidad de esos días */
+    quitarMes: mes => enCola(async () => {
+      if (typeof mes !== 'string' || !MES.test(mes)) throw invalido('El mes no es válido.', 'mes');
+      const estado = await cargar();
+      delete estado.reservas[mes];
+      await guardar(estado);
+    }),
+
 
     ponerFotos: (id, fotos) => enCola(async () => {
       if (!Object.hasOwn(SEMILLA.ALOJAMIENTOS, id)) throw new ContenidoError(404, 'Ese alojamiento no existe.');
