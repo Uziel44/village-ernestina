@@ -276,21 +276,26 @@ function calcularEstadia(tarifas, llegada, salida) {
 const esHueco = (a, llegada, salida, minimo) =>
   a.libres.some(([desde, hasta]) => hasta && llegada >= desde && salida <= hasta && (Date.parse(hasta) - Date.parse(desde)) / 864e5 < minimo);
 
+// Los textos del precio de unas fechas elegidas (guía, calendario y chat). null si todavía no hay precio publicado para esas fechas.
+function textosEstadia(a, llegada, salida) {
+  const e = calcularEstadia(a.tarifas, llegada, salida);
+  if (!e) return null;
+  return {
+    valor: e.porNoche ? `${pesos.format(e.porNoche)} por noche` : `${pesos.format(e.total)} en total`,
+    detalle: !e.porNoche ? `${e.noches} noches, con precios de distintas temporadas.` : e.noches > 1 ? `${e.noches} noches: ${pesos.format(e.total)}` : "",
+    aviso: e.noches < e.minimo
+      ? esHueco(a, llegada, salida, e.minimo)
+        ? `Hay disponibilidad entre dos reservas, así que se puede alquilar por menos de ${e.minimo} noches.`
+        : `Ojo: en esas fechas el mínimo es de ${e.minimo} noches, salvo que quede disponibilidad por menos noches entre dos reservas.`
+      : "",
+  };
+}
+
 // Precio y aviso de mínimo para unas fechas elegidas (guía y calendario).
 function bloqueEstadia(a, llegada, salida) {
-  const e = calcularEstadia(a.tarifas, llegada, salida);
-  if (!e) return [crear("p", { textContent: "Para esas fechas todavía no hay precio publicado. Consultanos." })];
-  const valor = e.porNoche ? `${pesos.format(e.porNoche)} por noche` : `${pesos.format(e.total)} en total`;
-  const partes = [crear("p", { className: "guia-tarifa", textContent: valor })];
-  if (!e.porNoche) partes.push(crear("p", { textContent: `${e.noches} noches, con precios de distintas temporadas.` }));
-  else if (e.noches > 1) partes.push(crear("p", { textContent: `${e.noches} noches: ${pesos.format(e.total)}` }));
-  if (e.noches < e.minimo) {
-    const aviso = esHueco(a, llegada, salida, e.minimo)
-      ? `Hay disponibilidad entre dos reservas, así que se puede alquilar por menos de ${e.minimo} noches.`
-      : `Ojo: en esas fechas el mínimo es de ${e.minimo} noches, salvo que quede disponibilidad por menos noches entre dos reservas.`;
-    partes.push(crear("p", { textContent: aviso }));
-  }
-  return partes;
+  const t = textosEstadia(a, llegada, salida);
+  if (!t) return [crear("p", { textContent: "Para esas fechas todavía no hay precio publicado. Consultanos." })];
+  return [crear("p", { className: "guia-tarifa", textContent: t.valor }), ...(t.detalle ? [crear("p", { textContent: t.detalle })] : []), ...(t.aviso ? [crear("p", { textContent: t.aviso })] : [])];
 }
 
 function tablaTarifas(a) {
@@ -1433,6 +1438,247 @@ function activarGuia() {
   });
 }
 
+/* ---------- Chat de ayuda ---------- */
+
+// Botón de WhatsApp siempre a la vista. Abre una conversación guiada (personas, fechas, alojamiento y precio)
+// y recién al final manda todo por WhatsApp. Usa los mismos precios y días libres que la guía y el calendario.
+function activarChat() {
+  const hoy = aISO(new Date());
+  const NS = "http://www.w3.org/2000/svg";
+  const nuevo = () => ({ paso: 0, adultos: 2, ninos: 0, llegada: "", salida: "", alojamiento: undefined }); // alojamiento: undefined sin responder, null «todavía no sé»
+  let r = nuevo();
+  let empezada = false;
+
+  const trazo = (d) => {
+    const svg = document.createElementNS(NS, "svg");
+    const camino = document.createElementNS(NS, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    camino.setAttribute("d", d);
+    svg.append(camino);
+    return svg;
+  };
+  const boton = (clase, etiqueta, ...hijos) => {
+    const b = crear("button", { type: "button", className: clase }, ...hijos);
+    if (etiqueta) b.setAttribute("aria-label", etiqueta);
+    return b;
+  };
+
+  // ----- Lo que se arma en pantalla -----
+  const abrir = boton("chat-abrir", "Armá tu consulta y seguí por WhatsApp", icono("whatsapp"), crear("span", { className: "chat-abrir-texto", textContent: "Armá tu consulta" }));
+  abrir.setAttribute("aria-haspopup", "dialog");
+  const dialogo = crear("dialog", { className: "chat" });
+  dialogo.setAttribute("aria-labelledby", "chat-titulo");
+  const volver = boton("chat-icono", "Volver a la pregunta anterior", trazo("M15 5l-7 7 7 7"));
+  const cerrar = boton("chat-icono chat-cerrar", "Cerrar", trazo("M6 6l12 12M18 6L6 18"));
+  const cuerpo = crear("div", { className: "chat-cuerpo" });
+  dialogo.append(
+    crear("div", { className: "chat-cabeza" }, crear("div", { className: "chat-titulos" }, crear("h2", { id: "chat-titulo", textContent: "Armá tu consulta" }), crear("p", { textContent: "Respondé unas preguntas y seguís por WhatsApp." })), volver, cerrar),
+    cuerpo
+  );
+  document.body.append(abrir, dialogo);
+
+  // La barra de reserva sube desde abajo: el botón se corre para no quedar tapado.
+  const barra = $(".barra");
+  if (barra && "ResizeObserver" in window) new ResizeObserver(() => document.documentElement.style.setProperty("--barra-alto", `${barra.offsetHeight}px`)).observe(barra);
+
+  // ----- Lo que se sabe hasta ahora -----
+  const personas = () => r.adultos + r.ninos;
+  const textoPersonas = () => `${personas()} ${personas() === 1 ? "persona" : "personas"}`;
+  const noches = () => Math.round((Date.parse(r.salida) - Date.parse(r.llegada)) / 864e5);
+  const textoHuespedes = () => `${r.adultos} ${r.adultos === 1 ? "adulto" : "adultos"}${r.ninos ? ` y ${r.ninos} ${r.ninos === 1 ? "menor" : "menores"}` : ""}`;
+  const textoFechas = () => {
+    if (!r.llegada) return "Todavía no tengo fechas";
+    const n = noches();
+    const rango = r.llegada.slice(0, 7) === r.salida.slice(0, 7)
+      ? `Del ${diaDe(r.llegada)} al ${diaDe(r.salida)} de ${mesDe(r.salida)}`
+      : `Del ${diaDe(r.llegada)} de ${mesDe(r.llegada)} al ${diaDe(r.salida)} de ${mesDe(r.salida)}`;
+    return `${rango}, ${n} ${n === 1 ? "noche" : "noches"}`;
+  };
+  const opciones = () => (personas() > 7 ? [] : ordenarOpciones({ personas: personas(), preferencia: "justo", llegada: r.llegada, salida: r.salida }));
+  const hayLugar = (a) => estaLibre(a, r.llegada, r.salida) !== false;
+
+  // Precio de un alojamiento para lo que se contestó: con fechas, el de esas noches; sin fechas, el «desde».
+  const precio = (a) => {
+    if (!r.llegada) return { valor: `Desde ${pesos.format(desdeCuanto(a))} por noche`, detalle: "", aviso: "" };
+    return textosEstadia(a, r.llegada, r.salida) ?? { valor: "Precio a consultar", detalle: "", aviso: "" };
+  };
+  const disponibilidad = (a) => {
+    const libre = estaLibre(a, r.llegada, r.salida);
+    if (libre) return "Disponible en tus fechas";
+    if (libre === false) return "No disponible en esas fechas";
+    return r.llegada ? "Disponibilidad a confirmar por WhatsApp" : "";
+  };
+
+  const mensaje = () => {
+    const a = r.alojamiento;
+    const p = a ? precio(a) : null;
+    return [
+      "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
+      `Adultos: ${r.adultos}`,
+      `Menores: ${r.ninos}`,
+      ...(r.llegada ? [`Check-in: ${aTexto(r.llegada)}`, `Check-out: ${aTexto(r.salida)}`] : ["Fechas: a definir"]),
+      a && `Me interesa: ${a.nombre}`,
+      p && p.valor !== "Precio a consultar" && `Precio que vi en la web: ${p.valor.replace(/^Desde/, "desde")}${p.detalle ? `, ${p.detalle.replace(/\.$/, "")}` : ""}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  // ----- Piezas -----
+  const burbuja = (texto, quien) => crear("p", { className: `chat-msj chat-${quien}`, textContent: texto });
+  const avanzar = (cambios) => {
+    Object.assign(r, cambios);
+    r.paso += 1;
+    dibujar();
+  };
+
+  const controlesPersonas = () => {
+    const numeros = (desde, hasta, actual) => Array.from({ length: hasta - desde + 1 }, (_, i) => crear("option", { value: desde + i, textContent: desde + i, selected: desde + i === actual }));
+    const adultos = crear("select", { name: "adultos" }, ...numeros(1, 7, r.adultos));
+    const ninos = crear("select", { name: "ninos" }, ...numeros(0, 4, r.ninos));
+    const form = crear("form", { className: "reserva chat-form" },
+      crear("label", {}, "Adultos", adultos),
+      crear("label", {}, "Menores", ninos),
+      crear("button", { type: "submit", className: "boton boton-oliva", textContent: "Seguir" }));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      avanzar({ adultos: Number(adultos.value), ninos: Number(ninos.value) });
+    });
+    return form;
+  };
+
+  const controlesFechas = () => {
+    const llegada = crear("input", { type: "date", name: "llegada", value: r.llegada, min: hoy });
+    const salida = crear("input", { type: "date", name: "salida", value: r.salida, min: diaSiguiente(r.llegada || hoy) });
+    const error = crear("p", { className: "reserva-error" });
+    error.setAttribute("role", "alert");
+    const sin = boton("guia-enlace", "", "Todavía no tengo fechas");
+    const form = crear("form", { className: "reserva chat-form" },
+      crear("label", {}, "Check-in", llegada),
+      crear("label", {}, "Check-out", salida),
+      error,
+      crear("button", { type: "submit", className: "boton boton-oliva", textContent: "Ver alojamientos" }),
+      sin);
+    form.noValidate = true;
+    form.addEventListener("change", () => {
+      salida.min = diaSiguiente(llegada.value || hoy);
+      error.textContent = "";
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!llegada.value || !salida.value) return (error.textContent = "Elegí las dos fechas, o tocá «Todavía no tengo fechas».");
+      if (llegada.value < hoy) return (error.textContent = "La llegada no puede ser una fecha pasada.");
+      if (salida.value <= llegada.value) return (error.textContent = "La salida tiene que ser posterior a la llegada.");
+      avanzar({ llegada: llegada.value, salida: salida.value });
+    });
+    sin.addEventListener("click", () => avanzar({ llegada: "", salida: "" }));
+    return form;
+  };
+
+  const tarjeta = (a) => {
+    const p = precio(a);
+    const sinLugar = !hayLugar(a);
+    const b = boton(`chat-opcion${sinLugar ? " sin-lugar" : ""}`, "",
+      foto(fotoDe(a.fotos[0]), "", a.posicion),
+      crear("span", { className: "chat-opcion-nombre", textContent: a.nombre }),
+      crear("span", { className: "chat-opcion-dato", textContent: a.detalle }),
+      crear("span", { className: "chat-opcion-precio", textContent: p.valor }),
+      ...(p.detalle ? [crear("span", { className: "chat-opcion-dato", textContent: p.detalle })] : []),
+      ...(disponibilidad(a) ? [crear("span", { className: "chat-opcion-estado", textContent: disponibilidad(a) })] : []));
+    b.disabled = sinLugar;
+    b.addEventListener("click", () => avanzar({ alojamiento: a }));
+    return b;
+  };
+
+  const controlesAlojamiento = () => {
+    const lista = opciones();
+    const otras = crear("div", { className: "chat-acciones" });
+    if (r.llegada) {
+      const otrasFechas = boton("guia-enlace", "");
+      otrasFechas.textContent = "Probar con otras fechas";
+      otrasFechas.addEventListener("click", () => { r.paso = 1; dibujar(); });
+      otras.append(otrasFechas);
+    }
+    const noSe = boton("guia-enlace", "");
+    noSe.textContent = lista.length ? "Todavía no sé cuál" : "Consultar igual";
+    noSe.addEventListener("click", () => avanzar({ alojamiento: null }));
+    otras.append(noSe);
+    return crear("div", { className: "chat-opciones" }, ...lista.map(tarjeta), otras);
+  };
+
+  const controlesResumen = () => {
+    const a = r.alojamiento;
+    const p = a ? precio(a) : null;
+    const fila = (titulo, ...valor) => crear("div", {}, crear("dt", { textContent: titulo }), crear("dd", {}, ...valor));
+    const linea = (texto) => crear("span", { textContent: texto });
+    const enviar = crear("button", { type: "button", className: "boton boton-ambar chat-enviar" }, icono("whatsapp"), "Seguir por WhatsApp");
+    enviar.addEventListener("click", () => {
+      const texto = mensaje();
+      dialogo.close(); // si no, el aviso de «copiamos tu consulta» queda tapado
+      abrirWhatsApp(texto, "chat", a?.nombre);
+    });
+    const reiniciar = boton("guia-enlace", "");
+    reiniciar.textContent = "Empezar de nuevo";
+    reiniciar.addEventListener("click", () => { r = nuevo(); precargar(); dibujar(); });
+    return crear("div", { className: "chat-final" },
+      crear("dl", { className: "chat-resumen" },
+        fila("Huéspedes", linea(textoHuespedes())),
+        fila("Fechas", linea(r.llegada ? textoFechas() : "A definir")),
+        fila("Alojamiento", linea(a ? a.nombre : "A definir con ustedes"), ...(a && disponibilidad(a) ? [linea(disponibilidad(a))] : [])),
+        ...(p ? [fila("Precio", crear("strong", { textContent: p.valor }), ...(p.detalle ? [linea(p.detalle)] : []))] : [])),
+      ...(p?.aviso ? [crear("p", { className: "chat-aviso", textContent: p.aviso })] : []),
+      crear("p", { className: "chat-nota", textContent: "El precio y la reserva se confirman por WhatsApp." }),
+      enviar,
+      reiniciar);
+  };
+
+  // ----- La conversación: se arma de nuevo con cada respuesta, así «volver» es solo bajar un paso -----
+  const preguntaAlojamiento = () => {
+    const lista = opciones();
+    if (!lista.length) return "Ningún alojamiento publicado es para tantas personas. Mandanos tu consulta y vemos cómo acomodarlos.";
+    if (r.llegada && !lista.some(hayLugar)) return "En esas fechas no figura disponibilidad. Podés probar con otras fechas o consultarnos igual.";
+    return `Para ${textoPersonas()}${r.llegada ? " en esas fechas" : ""}, esto es lo que tenemos:`;
+  };
+  const PREGUNTAS = [() => "¿Cuántas personas son?", () => "¿En qué fechas querés venir?", preguntaAlojamiento, () => "Listo, esto es lo que vas a consultar."];
+  const RESPUESTAS = [textoHuespedes, textoFechas, () => (r.alojamiento ? r.alojamiento.nombre : opciones().length ? "Todavía no sé cuál" : "Consultar igual")];
+  const CONTROLES = [controlesPersonas, controlesFechas, controlesAlojamiento, controlesResumen];
+
+  function dibujar(enfocar = true) {
+    const nodos = [burbuja("¡Hola! Te ayudo a armar tu consulta. Al final la enviás por WhatsApp.", "bot")];
+    for (let i = 0; i < r.paso; i++) nodos.push(burbuja(PREGUNTAS[i](), "bot"), burbuja(RESPUESTAS[i](), "yo"));
+    const pregunta = burbuja(PREGUNTAS[r.paso](), "bot");
+    pregunta.tabIndex = -1;
+    nodos.push(pregunta, CONTROLES[r.paso]());
+    cuerpo.replaceChildren(...nodos);
+    volver.hidden = r.paso === 0;
+    cuerpo.scrollTop = 0;
+    if (!enfocar) return;
+    pregunta.focus({ preventScroll: true });
+    if (r.paso) pregunta.scrollIntoView({ block: "start" });
+  }
+
+  // Si ya completó algo en la portada, el chat arranca con eso.
+  function precargar() {
+    const f = $(".reserva-portada");
+    if (!f) return;
+    const d = Object.fromEntries(new FormData(f));
+    r.adultos = Math.min(7, Math.max(1, Number(d.adultos) || 2));
+    r.ninos = Math.min(4, Math.max(0, Number(d.ninos) || 0));
+    if (d.llegada && d.salida && d.llegada >= hoy && d.salida > d.llegada) Object.assign(r, { llegada: d.llegada, salida: d.salida });
+  }
+
+  abrir.addEventListener("click", () => {
+    medir("clic", { id: "chat" });
+    if (!empezada) { precargar(); empezada = true; }
+    dialogo.showModal();
+    dibujar();
+  });
+  volver.addEventListener("click", () => { r.paso = Math.max(0, r.paso - 1); dibujar(); });
+  cerrar.addEventListener("click", () => dialogo.close());
+  dialogo.addEventListener("click", (e) => e.target === dialogo && dialogo.close()); // clic afuera
+}
+
 /* ---------- Navegación y barra fija ---------- */
 
 function activarMenu() {
@@ -1526,6 +1772,7 @@ async function iniciar() {
   activarGuia();
   activarMenu();
   activarBarra();
+  activarChat();
 }
 
 iniciar();

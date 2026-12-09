@@ -21,9 +21,9 @@
   };
   const BOTONES = {
     disponibilidad: "Calendario de un alojamiento", guia: "Búsqueda por fechas", consulta: "Formulario de consulta",
-    daypass: "Day Pass", pedidos: "Villa, masajes y grupos (antes)", servicios: "Servicios (quincho, masajes, grupos)", pie: "Pie de página", otro: "Otras zonas",
+    portada: "Portada (debajo del título)", daypass: "Day Pass", pedidos: "Villa, masajes y grupos (antes)", servicios: "Servicios (quincho, masajes, grupos)", pie: "Pie de página", chat: "Chat de ayuda (botón flotante)", otro: "Otras zonas",
   };
-  const CLICS = { buscar: "Abrieron la búsqueda por fechas", reservar: "Botón «Reservar» del menú", instagram: "Ver en Instagram", mapa: "Cómo llegar (mapa)" };
+  const CLICS = { buscar: "Abrieron la búsqueda por fechas", reservar: "Botón «Reservar» del menú", instagram: "Ver en Instagram", mapa: "Cómo llegar (mapa)", chat: "Abrieron el chat de ayuda" };
   const DISPOSITIVOS = { m: "Celular", d: "Computadora" };
 
   const $ = (selector) => document.querySelector(selector);

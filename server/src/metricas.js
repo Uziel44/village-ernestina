@@ -25,9 +25,9 @@ const ALOJAMIENTOS = {
 // Desde qué botón se abrió WhatsApp
 const BOTONES = {
   disponibilidad: 'Calendario de un alojamiento', guia: 'Búsqueda por fechas', consulta: 'Formulario de consulta',
-  portada: 'Portada (debajo del título)', daypass: 'Day Pass', pedidos: 'Villa, masajes y grupos', servicios: 'Servicios (quincho, masajes, grupos)', pie: 'Pie de página', otro: 'Otras zonas',
+  portada: 'Portada (debajo del título)', daypass: 'Day Pass', pedidos: 'Villa, masajes y grupos', servicios: 'Servicios (quincho, masajes, grupos)', pie: 'Pie de página', chat: 'Chat de ayuda (botón flotante)', otro: 'Otras zonas',
 };
-const CLICS = { buscar: 'Abrieron la búsqueda por fechas', reservar: 'Botón «Reservar» del menú', instagram: 'Ver en Instagram', mapa: 'Cómo llegar (mapa)' };
+const CLICS = { buscar: 'Abrieron la búsqueda por fechas', reservar: 'Botón «Reservar» del menú', instagram: 'Ver en Instagram', mapa: 'Cómo llegar (mapa)', chat: 'Abrieron el chat de ayuda' };
 const TIPOS = {
   visita: 'Visita', tiempo: 'Tiempo en la página', vio_alojamientos: 'Vio los alojamientos', alojamiento: 'Abrió un alojamiento',
   disponibilidad: 'Abrió el calendario', whatsapp: 'WhatsApp', clic: 'Clic',

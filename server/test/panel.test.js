@@ -39,6 +39,12 @@ test('una consulta por WhatsApp guarda el botón y, si es válido, el alojamient
   assert.deepEqual(normalizarEvento({ tipo: 'whatsapp', id: 'inventado', alojamiento: 'castillo' }, AHORA), { t: AHORA, tipo: 'whatsapp', id: 'otro' });
 });
 
+test('el chat de ayuda cuenta como origen de WhatsApp y como clic propio', () => {
+  assert.deepEqual(normalizarEvento({ tipo: 'whatsapp', id: 'chat', alojamiento: 'suite' }, AHORA), { t: AHORA, tipo: 'whatsapp', id: 'chat', a: 'suite' });
+  assert.deepEqual(normalizarEvento({ tipo: 'whatsapp', id: 'chat' }, AHORA), { t: AHORA, tipo: 'whatsapp', id: 'chat' });
+  assert.equal(normalizarEvento({ tipo: 'clic', id: 'chat' }, AHORA).id, 'chat');
+});
+
 test('el tiempo en la página se acota y sin sesión no sirve', () => {
   assert.equal(normalizarEvento({ tipo: 'tiempo', sesionId: 's_1', ms: 5400.7 }, AHORA).ms, 5401);
   assert.equal(normalizarEvento({ tipo: 'tiempo', sesionId: 's_1', ms: 99 * HORA }, AHORA).ms, 30 * 60000);
