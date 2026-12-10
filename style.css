@@ -63,10 +63,10 @@ a { color: inherit; }
 .boton-oliva { background: var(--oliva); color: var(--papel); }
 .boton-linea { border-color: currentColor; }
 
-.boton, .filtro button, .video-pausa, .nav-boton, .carrusel-flechas button {
+.boton, .video-pausa, .nav-boton, .carrusel-flechas button {
   transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-.boton:active, .filtro button:active, .video-pausa:active, .nav-boton:active, .carrusel-flechas button:active:not([aria-disabled="true"]) { transform: scale(.97); }
+.boton:active, .video-pausa:active, .nav-boton:active, .carrusel-flechas button:active:not([aria-disabled="true"]) { transform: scale(.97); }
 
 @media (hover: hover) and (pointer: fine) {
   .boton-ambar:hover { background: var(--arena); }
@@ -264,7 +264,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   margin-top: -18%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  object-position: 50% 68%;
+  object-position: 50% 50%;
   border: 6px solid var(--crema);
   border-radius: 18px;
 }
@@ -287,21 +287,8 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 
 /* ---------- Alojamientos ---------- */
 .alojamientos { background: var(--papel); }
-.filtro { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.filtro span { margin-right: .5rem; font-weight: 600; }
-.filtro button {
-  min-width: 2.9rem;
-  min-height: 2.75rem;
-  padding: 0 .9rem;
-  font: 600 1rem var(--texto);
-  color: var(--oliva);
-  background: var(--crema);
-  border: 0;
-  border-radius: 99px;
-  cursor: pointer;
-}
-.filtro button[aria-pressed="true"] { background: var(--oliva); color: var(--papel); }
-.filtro-resultado { min-height: 1.7rem; margin: .5rem 0 1rem; }
+.filtro-resultado { margin: 0 0 1rem; }
+.filtro-resultado:empty { display: none; }
 
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1.75rem; }
 .tarjeta {
@@ -334,6 +321,35 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .tarjeta-precio strong { font: 600 1.35rem var(--display); color: var(--oliva); }
 .tarjeta-botones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding: 1.1rem 1.2rem 1.2rem; }   /* margin-top:auto: el botón queda abajo aunque las tarjetas de la fila tengan distinto alto */
 .tarjeta-botones .boton { flex: 1 1 auto; }
+
+/* Resultado de «Ver disponibilidad» (portada y barra fija): arriba de las tarjetas, que pasan a mostrar si hay lugar. */
+.busqueda { margin: 0 0 1.75rem; padding: 1.1rem 1.4rem 1.3rem; background: var(--crema); border-radius: 20px; }
+.busqueda[hidden] { display: none; }
+.busqueda-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .25rem 1.5rem; }
+.busqueda h3 { margin: 0; font: 500 clamp(1.5rem, 3vw, 2rem)/1.15 var(--display); color: var(--oliva); }
+.busqueda h3:focus { outline: none; }
+.busqueda-datos { margin: .2rem 0 0; font-weight: 600; color: var(--oliva-claro); }
+.busqueda-acciones { display: flex; flex-wrap: wrap; gap: 0 .5rem; margin: -.4rem -.75rem 0 0; } /* el padding del enlace no sangra el texto */
+.busqueda-estado { margin: .5rem 0 0; font-size: 1.1rem; font-weight: 600; }
+.busqueda[data-resultado="libre"] .busqueda-estado { color: #1d6b3f; }
+.busqueda[data-resultado="nada"] .busqueda-estado { color: #9c2f14; }
+.busqueda-alternativas { display: grid; gap: .75rem; margin-top: 1rem; }
+.busqueda-alternativas:empty { display: none; }
+.busqueda-alternativas p { margin: 0; }
+.busqueda-lista { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.busqueda-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .8rem 1rem; background: var(--papel); border-radius: 14px; }
+.busqueda-lista li > div:first-child { display: grid; gap: .1rem; min-width: 0; }
+.busqueda-lista strong { font: 500 1.25rem/1.2 var(--display); color: var(--oliva); }
+.busqueda-botones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.busqueda .boton { color: var(--oliva); }
+.tarjeta-disp { display: grid; gap: .1rem; margin: 0; padding: .55rem 1.5rem 0; font-size: .95rem; line-height: 1.3; }
+.tarjeta-disp[hidden], .tarjeta-extra[hidden] { display: none; }
+.tarjeta-disp strong { font-weight: 700; color: var(--oliva-claro); }
+.tarjeta-disp small { margin-top: .2rem; font-size: .85rem; color: var(--oliva-claro); }
+.tarjeta[data-disp="libre"] .tarjeta-disp strong { color: #1d6b3f; }
+.tarjeta[data-disp="ocupado"] .tarjeta-disp strong { color: #9c2f14; }
+.tarjeta[data-disp="libre"]:not(.elegida) { box-shadow: 0 0 0 2px #1d6b3f; }
+.tarjeta[data-disp="ocupado"] > .tarjeta-foto, .tarjeta[data-disp="chico"] > .tarjeta-foto { opacity: .5; }
 
 /* Fotos y tarifas: se despliega dentro de la grilla, con la línea del isotipo. */
 .tarjeta.elegida { box-shadow: 0 0 0 3px var(--ambar); }
@@ -369,12 +385,9 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 .ficha-datos li:nth-child(-n+2) { border-top-width: 0; }
 .ficha-datos li:nth-child(odd) { border-left-width: 0; }
 .ficha-datos .ico { width: 1.4em; height: 1.4em; color: var(--oliva-claro); }
-.ficha-cuerpo .guia-libre { display: flex; align-items: center; gap: .5rem; }
-.ficha-detalle { margin-bottom: .75rem; }
-.ficha-detalle summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--oliva); cursor: pointer; }
 .ficha-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 .ficha-acciones .guia-enlace { display: inline-flex; align-items: center; }
-.ficha-nota, .ficha-cuerpo .guia-libre { padding: .65rem .9rem; background: var(--arena); border-radius: 12px; }
+.ficha-nota { padding: .65rem .9rem; background: var(--arena); border-radius: 12px; }
 .ficha-cuerpo .boton { width: 100%; }
 .ficha button { transition: transform 160ms var(--ease-out), opacity 150ms ease; }
 .ficha button:active:not([aria-disabled="true"]) { transform: scale(.97); }
@@ -398,7 +411,7 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   .ficha-columnas .ficha-cuerpo .tarifas { margin-bottom: .4rem; }
   .ficha-columnas .ficha-cuerpo .tarifas div { padding: .2rem 0; }
   .ficha-cuerpo p { max-width: none; margin-bottom: .5rem; line-height: 1.4; }
-  .ficha-cuerpo .ficha-nota, .ficha-cuerpo .guia-libre { padding: .4rem .75rem; }
+  .ficha-cuerpo .ficha-nota { padding: .4rem .75rem; }
   .ficha-cuerpo h4 { margin: .5rem 0 .25rem; }
   .ficha-cuerpo .tarifas { margin-bottom: .6rem; }
   .ficha-cuerpo .tarifas div { padding: .3rem 0; }
@@ -492,11 +505,9 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
 
 .servicios { margin-top: 2.5rem; }
 .servicios h3 { margin-bottom: 1rem; font-size: 1.6rem; }
-.consulta-enlace { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: .25rem; padding-inline: .25rem; font-weight: 600; color: var(--oliva); text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
 .servicios .ico { margin-top: .15rem; color: var(--ambar); }
 .servicios ul { margin: 0; padding: 0; list-style: none; columns: 3 16rem; column-gap: 2.5rem; }
 .servicios li { break-inside: avoid; display: flex; align-items: flex-start; gap: .75rem; padding: .55rem 0; border-top: 1px solid rgb(251 248 242 / .22); }
-.servicios .consulta-enlace { color: var(--ambar); }   /* sobre el fondo oscuro, el color de los enlaces claros no se leía */
 
 /* Masajes y Grupos: no son una comodidad más de la lista sino algo que se consulta, así que van aparte y grandes. */
 .servicios-extra { display: grid; gap: 2.75rem; margin-top: 3.5rem; padding-top: 2.75rem; border-top: 1px solid rgb(251 248 242 / .22); }
@@ -523,8 +534,11 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   font-style: italic;
 }
 .daypass-bajada { margin-top: 1.25rem; font-size: 1.25rem; }
-.daypass-incluye { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.75rem; padding: 0; list-style: none; }
-.daypass-incluye li { padding: .4rem 1rem; background: var(--arena); border-radius: 99px; }
+/* Lo que incluye: lista en dos columnas con filas finas, como «Instalaciones y servicios» (no son botones). */
+.daypass-incluye { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 3vw, 2.5rem); margin: 0 0 1.75rem; padding: 0; list-style: none; border-bottom: 1px solid rgb(34 43 71 / .16); }
+.daypass-incluye li { display: flex; align-items: flex-start; gap: .65rem; min-width: 0; padding: .6rem 0; border-top: 1px solid rgb(34 43 71 / .16); }
+.daypass-incluye li:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* si sobra uno, ocupa todo el ancho */
+.daypass-incluye .ico { margin-top: .15rem; color: var(--oliva-claro); }
 .precios { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.25rem; }
 .precios dt { font-weight: 600; }
 .precios dd { margin: 0; font: 500 clamp(2.2rem, 4vw, 3rem)/1.15 var(--display); color: var(--oliva); }
@@ -659,8 +673,8 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   transition: opacity 400ms ease, transform 400ms ease, visibility 0s;
 }
 
-/* ---------- Guía para elegir alojamiento ---------- */
-.guia, .visor {
+/* ---------- Ventanas (visor de fotos) y piezas comunes ---------- */
+.visor {
   width: min(32rem, calc(100% - 1.5rem));
   max-height: min(92dvh, 48rem);
   padding: 0;
@@ -673,53 +687,17 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   overscroll-behavior: contain;
   transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
-@starting-style { .guia[open], .visor[open] { opacity: 0; transform: scale(.96); } }
-.guia::backdrop, .visor::backdrop { background: rgb(34 43 71 / .68); }
-html:has(.guia[open], .visor[open], .chat[open]) { overflow: hidden; }
+@starting-style { .visor[open] { opacity: 0; transform: scale(.96); } }
+.visor::backdrop { background: rgb(34 43 71 / .68); }
+html:has(.visor[open], .chat[open]) { overflow: hidden; }
 .guia-caja { padding: 1rem clamp(1rem, 4vw, 1.75rem) 1.5rem; }
 .guia-cabeza { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; }
-.guia-paso { margin: 0; font-size: .95rem; font-weight: 600; color: var(--oliva-claro); }
-.guia-barra { display: flex; flex: 0 1 5rem; gap: 4px; min-width: 0; }
-.guia-barra i { flex: 1; height: 4px; background: #d8d2bd; border-radius: 4px; }
-.guia-barra i.hecho { background: var(--ambar); }
 .guia-cerrar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto; padding: 0; color: inherit; background: none; border: 0; border-radius: 50%; cursor: pointer; }
 .guia-cerrar svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
-.guia h2 { margin-bottom: 1rem; font-size: min(1.75rem, 8vw); }
-.guia h2:focus { outline: none; } /* recibe el foco al avanzar, no es un control */
 
-.guia-opciones { display: grid; gap: .6rem; }
-.guia-opciones[data-campo="personas"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.guia-opciones[data-campo="personas"] button:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
-.guia-opciones button {
-  min-height: 3.25rem;
-  padding: .6rem .9rem;
-  font: 600 1.05rem/1.25 var(--texto);
-  color: inherit;
-  background: #fff;
-  border: 2px solid #d8d2bd;
-  border-radius: 14px;
-  cursor: pointer;
-}
-.guia-opciones[data-campo="preferencia"] button { text-align: left; }
-.guia-opciones button[aria-pressed="true"] { background: var(--arena); border-color: var(--oliva); }
-
-.guia-fechas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-.guia-fechas .boton, .guia-fechas .guia-enlace { grid-column: 1 / -1; }
 .guia-enlace { min-height: 2.75rem; padding: 0 .75rem; font: 600 1rem var(--texto); color: var(--oliva); background: none; border: 0; text-decoration: underline; cursor: pointer; }
-.guia-volver { display: block; margin: .75rem auto -.5rem; }
 
-.guia-resultado h2 { margin-bottom: .25rem; }
-.guia-resultado p { margin: 0 0 .75rem; }
-.guia-resultado img { width: 100%; aspect-ratio: 2 / 1; margin-bottom: .9rem; border-radius: 14px; }
-.guia-resultado .guia-tarifa { margin-bottom: .5rem; font: 500 1.9rem/1.15 var(--display); color: var(--oliva); }
-.guia-resultado .guia-libre { padding: .65rem .9rem; background: var(--arena); border-radius: 12px; }
-.guia-resultado .boton { width: 100%; }
-.guia-resultado .guia-nota { margin-top: .5rem; font-size: .95rem; color: var(--oliva-claro); }
-.guia-resultado .guia-subtitulo { margin: 1rem 0 .5rem; font-weight: 700; }
-.guia-otras { display: flex; flex-wrap: wrap; gap: .5rem; }
-.guia-otras button { min-height: 2.75rem; padding: .4rem 1rem; font: 600 .95rem/1.2 var(--texto); color: var(--oliva); background: var(--crema); border: 0; border-radius: 99px; cursor: pointer; }
-
-/* Tarifas por temporada (ficha y resultado de la guía) */
+/* Tarifas por temporada (ficha) */
 .tarifas { margin: 0 0 1rem; }
 .tarifas div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .55rem 0; border-top: 1px solid #d8d2bd; }
 .tarifas dt { font-weight: 600; line-height: 1.3; }
@@ -763,13 +741,6 @@ html:has(.guia[open], .visor[open], .chat[open]) { overflow: hidden; }
 .visor .galeria-cuenta { margin: .4rem auto 0; }
 .visor button { transition: transform 160ms var(--ease-out), opacity 150ms ease; }
 .visor button:active:not([aria-disabled="true"]) { transform: scale(.97); }
-
-.guia button { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease; }
-.guia button:active { transform: scale(.97); }
-@media (hover: hover) and (pointer: fine) {
-  .guia-opciones button:hover { border-color: var(--oliva); }
-  .guia-otras button:hover { background: var(--arena); }
-}
 
 /* ---------- Pantallas medianas y chicas ---------- */
 /* El menú completo (cinco secciones, «Iniciar sesión» y «Reservar») necesita unos 1170px: debajo de 1200px pasa a hamburguesa. */
@@ -842,10 +813,8 @@ html:has(.guia[open], .visor[open], .chat[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .trazo path, .costura .trazo path { animation: none; stroke-dashoffset: 0; }
-  .boton:active, .filtro button:active, .video-pausa:active, .nav-boton:active, .carrusel-flechas button:active:not([aria-disabled="true"]) { transform: none; }
+  .boton:active, .video-pausa:active, .nav-boton:active, .carrusel-flechas button:active:not([aria-disabled="true"]) { transform: none; }
   .menu, .barra, .aviso { transform: none; }
-  .guia { transition: none; }
-  .guia button:active { transform: none; }
   .barra { opacity: 0; }
   .barra.visible { opacity: 1; transition: opacity 200ms ease, visibility 0s; }
 }
@@ -861,6 +830,10 @@ html:has(.guia[open], .visor[open], .chat[open]) { overflow: hidden; }
   .tarjeta-precio strong { display: block; font-size: 1.15rem; }
   .rasgos { gap: .4rem .75rem; padding: .7rem .8rem 0; font-size: .85rem; }
   .tarjeta-botones { padding: .8rem .6rem .7rem; }
+  .tarjeta-disp { padding: .5rem .8rem 0; font-size: .8rem; }
+  .tarjeta-disp small { font-size: .75rem; }
+  .busqueda { padding: .9rem 1rem 1.1rem; border-radius: 16px; }
+  .busqueda-acciones { margin: .2rem 0 0 -.75rem; }
   .tarjeta .boton { padding-inline: .5rem; font-size: .9rem; line-height: 1.2; }
 }
 

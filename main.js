@@ -23,7 +23,7 @@ const TEMPORADAS = [
 const ALOJAMIENTOS = [
   {
     nombre: "Departamento de 2 dormitorios",
-    rasgos: [["users", "3", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""]],
+    rasgos: [["users", "3", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""]],
     capacidad: 3,
     dormitorios: 2,
     detalle: "Hasta 3 huéspedes",
@@ -35,7 +35,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex para 4",
-    rasgos: [["users", "4", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""]],
+    rasgos: [["users", "4", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""]],
     capacidad: 4,
     dormitorios: 2,
     detalle: "Hasta 4 huéspedes",
@@ -46,7 +46,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex con parrilla",
-    rasgos: [["users", "5", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
+    rasgos: [["users", "5", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
     capacidad: 5,
     dormitorios: 2,
     detalle: "Hasta 5 huéspedes",
@@ -58,7 +58,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex para 7",
-    rasgos: [["users", "7", "huéspedes"], ["bed", "3", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""]],
+    rasgos: [["users", "7", "huéspedes"], ["rooms", "3", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""]],
     capacidad: 7,
     dormitorios: 3,
     detalle: "Hasta 7 huéspedes",
@@ -69,7 +69,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Departamento de 1 dormitorio",
-    rasgos: [["users", "3", "huéspedes"], ["bed", "1", "dormitorio"], ["utensils", "Cocina", ""]],
+    rasgos: [["users", "3", "huéspedes"], ["rooms", "1", "dormitorio"], ["utensils", "Cocina", ""]],
     capacidad: 3,
     dormitorios: 1,
     detalle: "Hasta 3 huéspedes",
@@ -80,7 +80,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Suite",
-    rasgos: [["users", "2", "huéspedes"], ["bed", "1", "dormitorio"], ["bath", "1", "baño"], ["fridge", "Frigobar", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
+    rasgos: [["users", "2", "huéspedes"], ["rooms", "1", "dormitorio"], ["bath", "1", "baño"], ["fridge", "Frigobar", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
     capacidad: 2,
     detalle: "Para 2 huéspedes",
     descripcion: "Como una habitación de hotel: dormitorio y baño, con frigobar y microondas (no tiene cocina). Cada suite tiene su balcón con parrilla privada.",
@@ -90,7 +90,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Villa privada",
-    rasgos: [["users", "7", "huéspedes"], ["bed", "2", "dormitorios"], ["bath", "3", "baños"], ["utensils", "Cocina", ""], ["pool", "Pileta", ""], ["grill", "Parrilla", ""], ["car", "2", "autos"]],
+    rasgos: [["users", "7", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "3", "baños"], ["utensils", "Cocina", ""], ["pool", "Pileta", ""], ["grill", "Parrilla", ""], ["car", "2", "autos"]],
     capacidad: 7,
     dormitorios: 2,
     villa: true,
@@ -153,29 +153,6 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 const mesDe = (iso) => MESES[Number(iso.slice(5, 7)) - 1];
 const diaDe = (iso) => Number(iso.slice(8));
 const unir = (lista) => (lista.length > 1 ? `${lista.slice(0, -1).join(", ")} y ${lista.at(-1)}` : lista[0] ?? "");
-
-// "Ene: 3 al 7 · 17 al 21 · desde el 25", sacado de los días libres. Con más de un mes: "3 al 7 ene · 2 al 5 feb".
-function fechasCortas(a) {
-  if (!a.libres.length) return "Consultar fechas";
-  const meses = [...new Set(a.libres.map(([desde]) => desde.slice(0, 7)))];
-  if (meses.length === 1) {
-    const tramos = a.libres.map(([desde, hasta]) => (hasta ? (hasta.slice(0, 7) === desde.slice(0, 7) ? `${diaDe(desde)} al ${diaDe(hasta)}` : `${diaDe(desde)} al ${diaDe(hasta)} ${mesDe(hasta).slice(0, 3)}`) : `desde el ${diaDe(desde)}`));
-    return `${mesDe(a.libres[0][0]).slice(0, 3).replace(/^./, (c) => c.toUpperCase())}: ${tramos.join(" · ")}`;
-  }
-  return a.libres.map(([desde, hasta]) => (hasta ? `${diaDe(desde)} ${mesDe(desde).slice(0, 3)} al ${diaDe(hasta)} ${mesDe(hasta).slice(0, 3)}` : `desde el ${diaDe(desde)} ${mesDe(desde).slice(0, 3)}`)).join(" · ");
-}
-
-// "Del 3 al 7 de enero", "Desde el 25 de enero": lo mismo, en frases para la guía.
-function fechasLargas(a) {
-  return a.libres.map(([desde, hasta]) => {
-    if (!hasta) return `Desde el ${diaDe(desde)} de ${mesDe(desde)}`;
-    const noches = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5);
-    const aviso = noches < 3 ? ` (${noches} ${noches === 1 ? "noche" : "noches"})` : "";
-    return desde.slice(0, 7) === hasta.slice(0, 7) ? `Del ${diaDe(desde)} al ${diaDe(hasta)} de ${mesDe(hasta)}${aviso}` : `Del ${diaDe(desde)} de ${mesDe(desde)} al ${diaDe(hasta)} de ${mesDe(hasta)}${aviso}`;
-  });
-}
-// "enero" o "enero y febrero": los meses en los que el alojamiento tiene días libres.
-const mesesLibres = (a) => unir([...new Set(a.libres.map(([desde]) => mesDe(desde)))]);
 
 // Textos de la página que dependen de los precios y fechas que se cargan desde el panel.
 function actualizarTextosDeTarifas() {
@@ -315,17 +292,19 @@ function tablaTarifas(a) {
 
 /* ---------- Tarjetas ---------- */
 
+// Las tarjetas, en el mismo orden que ALOJAMIENTOS (la búsqueda las reordena en pantalla, no acá).
+const TARJETAS = [];
+
 function pintarAlojamientos() {
   const lista = $("#lista-alojamientos");
   const selector = $(".reserva-completa [name=alojamiento]");
 
-  $(".filtro").hidden = !ALOJAMIENTOS.length;
   if (!ALOJAMIENTOS.length) {
     $(".filtro-resultado").textContent = "Todavía no hay alojamientos publicados. Consultanos por WhatsApp.";
   }
 
   ALOJAMIENTOS.forEach((a) => {
-    const ver = crear("button", { type: "button", className: "boton boton-linea", textContent: "Ver fotos y precios" });
+    const ver = crear("button", { type: "button", className: "boton boton-linea tarjeta-ver", textContent: "Ver fotos y precios" });
     ver.setAttribute("aria-label", `Ver fotos y precios: ${a.nombre}`);
     ver.setAttribute("aria-expanded", "false");
     ver.setAttribute("aria-controls", "ficha");
@@ -342,9 +321,10 @@ function pintarAlojamientos() {
       crear("div", { className: "capsula" }, crear("h3", { textContent: a.nombre })),
       crear("p", { className: "tarjeta-precio" }, "Desde ", crear("strong", { textContent: pesos.format(desdeCuanto(a)) }), " por noche"),
       crear("ul", { className: "rasgos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: texto }), ...(lectura ? [crear("span", { className: "solo-lectores", textContent: ` ${lectura}` })] : [])))),
-      crear("div", { className: "tarjeta-botones" }, ver)
+      crear("p", { className: "tarjeta-disp", hidden: true }),
+      crear("div", { className: "tarjeta-botones" }, ver, crear("button", { type: "button", className: "boton tarjeta-extra", hidden: true }))
     );
-    tarjeta.dataset.capacidad = a.capacidad;
+    TARJETAS.push(tarjeta);
     lista.append(tarjeta);
     selector.append(crear("option", { value: a.nombre, textContent: `${a.nombre} (${a.detalle.toLowerCase()})` }));
   });
@@ -380,26 +360,6 @@ function pintarExperiencias() {
       );
       tarjeta.dataset.ancho = anchos[i];
       return tarjeta;
-    })
-  );
-}
-
-function activarFiltro() {
-  const botones = $$(".filtro button");
-  botones.forEach((boton) =>
-    boton.addEventListener("click", () => {
-      const personas = Number(boton.dataset.personas);
-      botones.forEach((b) => b.setAttribute("aria-pressed", String(b === boton)));
-      cerrarFicha(true); // cambian las filas
-      let visibles = 0;
-      $$(".tarjeta").forEach((t) => {
-        t.hidden = Number(t.dataset.capacidad) < personas;
-        if (!t.hidden) visibles++;
-      });
-      let resultado = "";
-      if (personas && visibles) resultado = `${visibles} ${visibles === 1 ? "opción" : "opciones"} para ${personas} huéspedes.`;
-      else if (personas) resultado = `No hay alojamientos publicados para ${personas} huéspedes. Consultanos igual.`;
-      $(".filtro-resultado").textContent = resultado;
     })
   );
 }
@@ -647,6 +607,30 @@ function diaSiguiente(iso) {
   return aISO(new Date(a, m - 1, d + 1));
 }
 
+// Textos de unas fechas y unos huéspedes (búsqueda y chat).
+const nochesEntre = (llegada, salida) => Math.round((Date.parse(salida) - Date.parse(llegada)) / 864e5);
+const nochesEnTexto = (n) => `${n} ${n === 1 ? "noche" : "noches"}`;
+const rangoDeFechas = (llegada, salida) =>
+  llegada.slice(0, 7) === salida.slice(0, 7)
+    ? `Del ${diaDe(llegada)} al ${diaDe(salida)} de ${mesDe(salida)}`
+    : `Del ${diaDe(llegada)} de ${mesDe(llegada)} al ${diaDe(salida)} de ${mesDe(salida)}`;
+const huespedesEnTexto = (adultos, ninos) => `${adultos} ${adultos === 1 ? "adulto" : "adultos"}${ninos ? ` y ${ninos} ${ninos === 1 ? "menor" : "menores"}` : ""}`;
+
+// El mensaje de WhatsApp de una consulta. Sin fechas dice «a definir»; con un alojamiento suma el precio que se vio en la web.
+function mensajeDeConsulta({ adultos, ninos, llegada, salida }, a) {
+  const p = !a ? null : llegada ? textosEstadia(a, llegada, salida) : { valor: `Desde ${pesos.format(desdeCuanto(a))} por noche`, detalle: "" };
+  return [
+    "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
+    `Adultos: ${adultos}`,
+    `Menores: ${ninos}`,
+    ...(llegada ? [`Check-in: ${aTexto(llegada)}`, `Check-out: ${aTexto(salida)}`] : ["Fechas: a definir"]),
+    a && `Me interesa: ${a.nombre}`,
+    p && `Precio que vi en la web: ${p.valor.replace(/^Desde/, "desde")}${p.detalle ? `, ${p.detalle.replace(/\.$/, "")}` : ""}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 function activarReservas() {
   const formularios = $$("[data-reserva]");
   const hoy = aISO(new Date());
@@ -675,13 +659,13 @@ function activarReservas() {
       const d = Object.fromEntries(new FormData(form));
       const error = $(".reserva-error", form);
 
-      // Portada y barra abren la guía; ahí se completa lo que falte.
-      if (form.hasAttribute("data-guia")) return abrirGuia(d);
-
       if (!d.llegada || !d.salida) return (error.textContent = "Elegí las fechas de check-in y check-out.");
       if (d.llegada < hoy) return (error.textContent = "La llegada no puede ser una fecha pasada.");
       if (d.salida <= d.llegada) return (error.textContent = "La salida tiene que ser posterior a la llegada.");
       error.textContent = "";
+
+      // Portada y barra fija llevan a «Alojamientos» con las fechas y los huéspedes cargados.
+      if (form.hasAttribute("data-buscar")) return buscarDisponibilidad(d);
 
       const lineas = [
         "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
@@ -1200,8 +1184,6 @@ function activarFicha() {
       ),
       crear("ul", { className: "ficha-datos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: lectura ? `${texto} ${lectura}` : texto })))),
       tablaTarifas(a),
-      crear("p", { className: "guia-libre" }, icono("calendar"), crear("span", { textContent: fechasCortas(a) })),
-      crear("details", { className: "ficha-detalle" }, crear("summary", { textContent: "Cómo es" }), crear("p", { textContent: a.descripcion })),
       crear("div", { className: "ficha-acciones" }, consultar, escribir)
     );
 
@@ -1227,14 +1209,16 @@ function activarFicha() {
   addEventListener("resize", () => boton && colocar());
 }
 
+// Abre la ficha del alojamiento en su tarjeta (si ya está abierta, la deja así).
+function abrirTarjeta(a) {
+  const ver = $(".tarjeta-ver", TARJETAS[ALOJAMIENTOS.indexOf(a)]);
+  if (ver.getAttribute("aria-expanded") !== "true") abrirFicha(a, ver);
+}
+
 // Lleva a la tarjeta del alojamiento, abre su ficha y el calendario «Ver disponibilidad» (el mismo de siempre),
 // en el mes que se buscaba. Así se ven los días libres con las mismas reglas que en cualquier ficha.
 function mostrarDisponibilidad(a, mes = "") {
-  const tarjeta = $$("#lista-alojamientos .tarjeta")[ALOJAMIENTOS.indexOf(a)];
-  if (!tarjeta) return;
-  if (tarjeta.hidden) $('.filtro button[data-personas="0"]')?.click(); // un filtro de huéspedes la tenía escondida
-  const ver = $(".tarjeta-botones button", tarjeta);
-  if (ver.getAttribute("aria-expanded") !== "true") abrirFicha(a, ver);
+  abrirTarjeta(a);
   const consultar = $(".ficha-acciones .boton-ambar", $(".ficha"));
   if (consultar && consultar.getAttribute("aria-expanded") !== "true") {
     mesPedido = mes;
@@ -1242,7 +1226,7 @@ function mostrarDisponibilidad(a, mes = "") {
   }
 }
 
-/* ---------- Guía para elegir alojamiento ---------- */
+/* ---------- Disponibilidad de los alojamientos ---------- */
 
 // true: figura libre. false: no figura. null: sin fechas, o de un mes que no se publicó.
 function estaLibre(a, llegada, salida) {
@@ -1269,190 +1253,172 @@ function ordenarOpciones({ personas, preferencia, llegada, salida }) {
   );
 }
 
-let abrirGuia;
+/* ---------- Búsqueda de disponibilidad ---------- */
 
-function activarGuia() {
-  const guia = $(".guia");
-  const preguntas = $$(".guia-pregunta", guia);
-  const resultado = $(".guia-resultado", guia);
-  const volver = $(".guia-volver", guia);
-  const rotulo = $(".guia-paso", guia);
-  const tramos = $$(".guia-barra i", guia);
-  const fechas = $(".guia-fechas", guia);
-  let r = {}; // respuestas
-  let actual = 0;
+// «Ver disponibilidad» de la portada y de la barra fija llega acá con las fechas y los huéspedes ya cargados.
+// Las tarjetas de «Alojamientos» pasan a decir si hay lugar y cuánto sale. Si para esa cantidad de huéspedes no hay,
+// se ofrecen los alojamientos que sí tienen lugar en esas fechas.
+let buscarDisponibilidad;
 
-  // Con más de 7 personas no hace falta preguntar la preferencia.
-  const cuantas = () => (r.personas > 7 ? 2 : 3);
+function activarBusqueda() {
+  const panel = $("#busqueda");
+  const titulo = $("#busqueda-titulo");
+  const datos = $(".busqueda-datos", panel);
+  const estado = $(".busqueda-estado", panel);
+  const alternativas = $(".busqueda-alternativas", panel);
+  const lista = $("#lista-alojamientos");
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  const ORDEN = { libre: 0, consultar: 1, ocupado: 2, chico: 3 };
+  let b = null; // { llegada, salida, adultos, ninos } de la búsqueda que se está mostrando
 
-  const armarMensaje = (a) => {
-    const total = Math.min(8, Math.max(2, r.adultos + r.ninos));
-    return [
-      "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
-      ...(total === r.personas ? [`Adultos: ${r.adultos}`, `Menores: ${r.ninos}`] : [`Huéspedes: ${r.etiqueta}`]),
-      ...(r.llegada ? [`Check-in: ${aTexto(r.llegada)}`, `Check-out: ${aTexto(r.salida)}`] : ["Fechas: a definir"]),
-      a && `Me interesa: ${a.nombre}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
+  const huespedes = () => b.adultos + b.ninos;
+  const textoHuespedes = () => `${huespedes()} ${huespedes() === 1 ? "huésped" : "huéspedes"}`;
+  // libre: figura libre. consultar: sin dato para esas fechas. ocupado: figura ocupado. chico: no alcanza para tantos huéspedes.
+  const estadoDe = (a) => {
+    if (a.capacidad < huespedes()) return "chico";
+    const libre = estaLibre(a, b.llegada, b.salida);
+    return libre ? "libre" : libre === false ? "ocupado" : "consultar";
   };
 
-  const botonEnviar = (a) => {
-    const boton = crear("button", { type: "button", className: "boton boton-ambar", textContent: "Enviar mis respuestas por WhatsApp" });
-    boton.addEventListener("click", () => {
-      const mensaje = armarMensaje(a);
-      guia.close(); // si no, el aviso queda tapado
-      abrirWhatsApp(mensaje, "guia", a?.nombre);
-    });
-    return boton;
+  const pintarTarjeta = (tarjeta, a, situacion) => {
+    const disp = $(".tarjeta-disp", tarjeta);
+    const extra = $(".tarjeta-extra", tarjeta);
+    const t = situacion === "libre" || situacion === "consultar" ? textosEstadia(a, b.llegada, b.salida) : null;
+    const titular = {
+      libre: "Disponible en tus fechas",
+      consultar: "Disponibilidad a confirmar por WhatsApp",
+      ocupado: "No disponible en esas fechas",
+      chico: `Entran hasta ${a.capacidad} huéspedes`,
+    }[situacion];
+    tarjeta.dataset.disp = situacion;
+    disp.replaceChildren(
+      crear("strong", { textContent: titular }),
+      ...(t ? [crear("span", { textContent: t.valor })] : []),
+      ...(t?.detalle ? [crear("span", { textContent: t.detalle })] : []),
+      ...(t?.aviso ? [crear("small", { textContent: t.aviso })] : [])
+    );
+    disp.hidden = false;
+    extra.hidden = situacion === "chico";
+    if (extra.hidden) return;
+    const consulta = situacion !== "ocupado";
+    extra.textContent = consulta ? "Consultar estas fechas" : "Ver días libres";
+    extra.className = `boton tarjeta-extra ${consulta ? "boton-ambar" : "boton-linea"}`;
+    extra.onclick = consulta ? () => abrirWhatsApp(mensajeDeConsulta(b, a), "guia", a.nombre) : () => mostrarDisponibilidad(a, b.llegada.slice(0, 7));
   };
 
-  const textoFechas = (a) => {
-    const libre = estaLibre(a, r.llegada, r.salida);
-    const noches = r.llegada ? Math.round((Date.parse(r.salida) - Date.parse(r.llegada)) / 864e5) : 0;
-    if (libre) return `Disponible en tus fechas (${noches} ${noches === 1 ? "noche" : "noches"}).`;
-    if (libre === false) return a.libres.length ? `No disponible en esas fechas. En ${mesesLibres(a)} está disponible: ${fechasLargas(a).join(", ").toLowerCase()}.` : "No disponible en esas fechas. Consultanos.";
-    if (r.llegada) return "Para esas fechas todavía no publicamos disponibilidad. Consultanos.";
-    return a.libres.length ? `En ${mesesLibres(a)} está disponible: ${fechasLargas(a).join(", ").toLowerCase()}.` : "Consultanos por fechas.";
+  // Primero los que tienen lugar, después los que hay que confirmar, los ocupados y los que no alcanzan.
+  const ordenar = (situaciones) => {
+    cerrarFicha(true);
+    lista.after($(".ficha")); // si la ficha estaba dentro de la grilla, sale antes de mover las tarjetas
+    lista.append(...TARJETAS.map((t, i) => [t, i]).sort((x, y) => ORDEN[situaciones[x[1]]] - ORDEN[situaciones[y[1]]] || x[1] - y[1]).map(([t]) => t));
   };
 
-  const bloquePrecio = (a) => (r.llegada ? bloqueEstadia(a, r.llegada, r.salida) : [tablaTarifas(a)]);
+  const filaAlternativa = (a) => {
+    const t = textosEstadia(a, b.llegada, b.salida);
+    const ver = crear("button", { type: "button", className: "boton boton-linea", textContent: "Ver fotos y precios" });
+    ver.setAttribute("aria-label", `Ver fotos y precios: ${a.nombre}`);
+    ver.addEventListener("click", () => abrirTarjeta(a));
+    const consultar = crear("button", { type: "button", className: "boton boton-ambar", textContent: "Consultar estas fechas" });
+    consultar.setAttribute("aria-label", `Consultar estas fechas: ${a.nombre}`);
+    consultar.addEventListener("click", () => abrirWhatsApp(mensajeDeConsulta(b, a), "guia", a.nombre));
+    return crear("li", {},
+      crear("div", {}, crear("strong", { textContent: a.nombre }), crear("span", { textContent: `Hasta ${a.capacidad} huéspedes` }), ...(t ? [crear("span", { textContent: t.detalle || t.valor })] : [])),
+      crear("div", { className: "busqueda-botones" }, ver, consultar));
+  };
 
-  const pintarResultado = (elegido) => {
-    const opciones = r.personas > 7 ? [] : ordenarOpciones(r);
-    const a = elegido || opciones[0];
+  const pintar = () => {
+    const n = nochesEntre(b.llegada, b.salida);
+    titulo.textContent = `Disponibilidad ${rangoDeFechas(b.llegada, b.salida).toLowerCase()}`;
+    datos.textContent = `${nochesEnTexto(n)} · ${huespedesEnTexto(b.adultos, b.ninos)}`;
 
-    if (!a) {
-      resultado.replaceChildren(
-        crear("h2", { tabIndex: -1, textContent: "Lo armamos juntos" }),
-        crear("p", { textContent: "Ningún alojamiento publicado es para tantos huéspedes. Mandanos las respuestas y vemos cómo acomodarlos." }),
-        botonEnviar(null)
-      );
-      return;
+    const situaciones = ALOJAMIENTOS.map(estadoDe);
+    TARJETAS.forEach((t, i) => pintarTarjeta(t, ALOJAMIENTOS[i], situaciones[i]));
+    ordenar(situaciones);
+
+    const cuenta = (s) => situaciones.filter((x) => x === s).length;
+    const libres = cuenta("libre");
+    const porConfirmar = cuenta("consultar");
+    const ocupados = cuenta("ocupado");
+    let clase = "nada";
+    let texto;
+    if (situaciones.every((s) => s === "chico")) texto = `Ningún alojamiento publicado es para ${textoHuespedes()}. Escribinos y vemos cómo acomodarlos.`;
+    else if (libres) {
+      clase = "libre";
+      texto = `Hay ${libres} ${libres === 1 ? "alojamiento disponible" : "alojamientos disponibles"} para ${textoHuespedes()} en esas fechas.${porConfirmar ? " Los que dicen «a confirmar» te los confirmamos por WhatsApp." : ""}`;
+    } else if (porConfirmar) {
+      clase = "confirmar";
+      texto = ocupados
+        ? "Ninguno figura disponible en esas fechas. Los que dicen «a confirmar» te los confirmamos por WhatsApp."
+        : "Para esas fechas todavía no publicamos disponibilidad. Te la confirmamos por WhatsApp.";
+    } else texto = `Para ${textoHuespedes()} en esas fechas no figura disponibilidad.`;
+    panel.dataset.resultado = clase;
+    estado.textContent = texto;
+
+    // Sin lugar para esa cantidad de huéspedes: se ofrece lo que sí está libre en esas fechas.
+    const otras = [];
+    if (!libres) {
+      const menores = ALOJAMIENTOS.filter((a, i) => situaciones[i] === "chico" && estaLibre(a, b.llegada, b.salida) === true);
+      if (menores.length) {
+        otras.push(
+          crear("p", { textContent: "Sí hay lugar en esas fechas en estos alojamientos, aunque cada uno es para menos huéspedes:" }),
+          crear("ul", { className: "busqueda-lista" }, ...menores.map(filaAlternativa))
+        );
+      } else if (clase === "nada") {
+        otras.push(crear("p", { textContent: "No figura disponibilidad en los alojamientos publicados. Probá con otras fechas o consultanos." }));
+      }
+      const cambiarFechas = crear("button", { type: "button", className: "boton boton-linea", textContent: "Probar con otras fechas" });
+      cambiarFechas.addEventListener("click", cambiar);
+      const escribir = crear("button", { type: "button", className: "boton boton-ambar", textContent: "Consultar por WhatsApp" });
+      escribir.addEventListener("click", () => abrirWhatsApp(mensajeDeConsulta(b, null), "guia"));
+      otras.push(crear("div", { className: "busqueda-botones" }, cambiarFechas, escribir));
     }
-
-    const otras = opciones.filter((o) => o !== a);
-    const lista = crear(
-      "div",
-      { className: "guia-otras" },
-      ...otras.map((o) => {
-        const ocupado = estaLibre(o, r.llegada, r.salida) === false;
-        const boton = crear("button", { type: "button", textContent: ocupado ? `${o.nombre} (no disponible)` : o.nombre });
-        boton.addEventListener("click", () => {
-          pintarResultado(o);
-          guia.scrollTop = 0;
-          $("h2", resultado).focus({ preventScroll: true });
-        });
-        return boton;
-      })
-    );
-
-    resultado.replaceChildren(
-      crear("h2", { tabIndex: -1, textContent: a.nombre }),
-      crear("p", { textContent: a.nota ? `${a.detalle}. Foto del exterior.` : a.detalle }),
-      foto(fotoDe(a.fotos[0]), "", a.posicion),
-      ...bloquePrecio(a),
-      crear("p", { className: "guia-libre", textContent: textoFechas(a) }),
-      botonEnviar(a),
-      crear("p", { className: "guia-nota", textContent: "El precio y la reserva se confirman por WhatsApp." }),
-      ...(otras.length ? [crear("p", { className: "guia-subtitulo", textContent: "Otras opciones para ustedes:" }), lista] : [])
-    );
+    alternativas.replaceChildren(...otras);
   };
 
-  const marcar = () => {
-    $$(".guia-opciones", guia).forEach((grupo) =>
-      $$("button", grupo).forEach((b) => b.setAttribute("aria-pressed", String(b.value === String(r[grupo.dataset.campo]))))
-    );
-  };
+  // Para cambiar fechas o huéspedes: la barra fija si se ve, y si no el formulario de la portada.
+  function cambiar() {
+    const barra = $(".reserva-barra");
+    if ($(".barra").classList.contains("visible") && barra.getClientRects().length) return barra.elements.llegada.focus();
+    const portada = $(".reserva-portada");
+    portada.scrollIntoView({ block: "center", behavior: quieto.matches ? "auto" : "smooth" });
+    portada.elements.llegada.focus({ preventScroll: true });
+  }
 
-  const mostrar = (n) => {
-    const total = cuantas();
-    actual = Math.min(n, total);
-    const fin = actual === total;
-    preguntas.forEach((p, i) => (p.hidden = i !== actual));
-    resultado.hidden = !fin;
-    volver.hidden = actual === 0;
-    volver.textContent = fin ? "Empezar de nuevo" : "Volver";
-    rotulo.textContent = fin ? "Tu resultado" : `Pregunta ${actual + 1} de ${total}`;
-    tramos.forEach((t, i) => {
-      t.hidden = i >= total;
-      t.classList.toggle("hecho", i <= actual);
+  const limpiar = () => {
+    b = null;
+    panel.hidden = true;
+    cerrarFicha(true);
+    lista.after($(".ficha"));
+    lista.append(...TARJETAS);
+    TARJETAS.forEach((t) => {
+      delete t.dataset.disp;
+      $(".tarjeta-disp", t).hidden = true;
+      $(".tarjeta-extra", t).hidden = true;
     });
-    if (fin) pintarResultado();
-    guia.scrollTop = 0;
-    // El lector de pantalla y la vista siguen a lo que cambió.
-    $("h2", fin ? resultado : preguntas[actual]).focus({ preventScroll: true });
   };
 
-  preguntas.forEach((pregunta, i) =>
-    pregunta.addEventListener("click", (e) => {
-      const opcion = e.target.closest(".guia-opciones button");
-      if (!opcion) return;
-      const { campo } = opcion.parentElement.dataset;
-      if (campo === "personas") {
-        r.personas = Number(opcion.value);
-        r.etiqueta = opcion.textContent;
-      } else r[campo] = opcion.value;
-      marcar();
-      mostrar(i + 1);
-    })
-  );
-
-  // Las fechas elegidas acá quedan también en los formularios de la página.
-  const guardarFechas = (llegada, salida) => {
-    r.llegada = llegada;
-    r.salida = salida;
-    $$("[data-reserva]").forEach((f) => {
-      f.elements.llegada.value = llegada;
-      f.elements.salida.value = salida;
-    });
-    mostrar(2);
-  };
-
-  fechas.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const { llegada, salida } = Object.fromEntries(new FormData(fechas));
-    const error = $(".reserva-error", fechas);
-    if (!llegada || !salida) return (error.textContent = "Elegí las dos fechas, o tocá «Todavía no tengo fechas».");
-    if (llegada < aISO(new Date())) return (error.textContent = "La llegada no puede ser una fecha pasada.");
-    if (salida <= llegada) return (error.textContent = "La salida tiene que ser posterior a la llegada.");
-    error.textContent = "";
-    guardarFechas(llegada, salida);
-  });
-  fechas.addEventListener("change", () => {
-    const { llegada, salida } = fechas.elements;
-    salida.min = diaSiguiente(llegada.value || aISO(new Date()));
-    $(".reserva-error", fechas).textContent = "";
-  });
-  $("[data-sin-fechas]", guia).addEventListener("click", () => guardarFechas("", ""));
-
-  volver.addEventListener("click", () => mostrar(actual === cuantas() ? 0 : actual - 1));
-  $(".guia-cerrar", guia).addEventListener("click", () => guia.close());
-  guia.addEventListener("click", (e) => e.target === guia && guia.close()); // clic afuera
-
-  abrirGuia = (datos) => {
+  buscarDisponibilidad = (d) => {
     medir("clic", { id: "buscar" });
-    const adultos = Number(datos.adultos) || 2;
-    const ninos = Number(datos.ninos) || 0;
-    const personas = Math.min(8, Math.max(2, adultos + ninos));
-    const marcado = $(`[data-campo="personas"] [value="${personas}"]`, guia);
-    r = { adultos, ninos, personas, etiqueta: marcado.textContent, llegada: "", salida: "" };
-
-    fechas.elements.llegada.min = aISO(new Date());
-    fechas.elements.llegada.value = datos.llegada || "";
-    fechas.elements.salida.value = datos.salida || "";
-    fechas.elements.salida.min = diaSiguiente(datos.llegada || aISO(new Date()));
-    $(".reserva-error", fechas).textContent = "";
-
-    marcar();
-    guia.showModal();
-    mostrar(0);
+    b = { llegada: d.llegada, salida: d.salida, adultos: Number(d.adultos) || 2, ninos: Number(d.ninos) || 0 };
+    panel.hidden = false;
+    pintar();
+    scrollTo({ top: panel.getBoundingClientRect().top + scrollY - $(".nav").offsetHeight - 12, behavior: quieto.matches ? "auto" : "smooth" });
+    titulo.focus({ preventScroll: true });
   };
 
-  // En celular, el botón de la barra fija abre la guía con lo que haya en la portada.
-  $("[data-guia-abrir]").addEventListener("click", (e) => {
+  $("[data-busqueda-cambiar]", panel).addEventListener("click", cambiar);
+  $("[data-busqueda-limpiar]", panel).addEventListener("click", () => {
+    limpiar();
+    $("#alojamientos .encabezado").scrollIntoView({ block: "start", behavior: quieto.matches ? "auto" : "smooth" });
+  });
+
+  // En celular la barra fija es un solo botón: con las fechas de la portada busca; sin fechas lleva al formulario.
+  $("[data-buscar-abrir]").addEventListener("click", (e) => {
     e.preventDefault();
-    abrirGuia(Object.fromEntries(new FormData($(".reserva-portada"))));
+    const d = Object.fromEntries(new FormData($(".reserva-portada")));
+    if (d.llegada && d.salida && d.llegada >= aISO(new Date()) && d.salida > d.llegada) return buscarDisponibilidad(d);
+    $(".reserva-error", $(".reserva-portada")).textContent = "Elegí las fechas de check-in y check-out.";
+    cambiar();
   });
 }
 
@@ -1504,16 +1470,8 @@ function activarChat() {
   // ----- Lo que se sabe hasta ahora -----
   const personas = () => r.adultos + r.ninos;
   const textoPersonas = () => `${personas()} ${personas() === 1 ? "persona" : "personas"}`;
-  const noches = () => Math.round((Date.parse(r.salida) - Date.parse(r.llegada)) / 864e5);
-  const textoHuespedes = () => `${r.adultos} ${r.adultos === 1 ? "adulto" : "adultos"}${r.ninos ? ` y ${r.ninos} ${r.ninos === 1 ? "menor" : "menores"}` : ""}`;
-  const textoFechas = () => {
-    if (!r.llegada) return "Todavía no tengo fechas";
-    const n = noches();
-    const rango = r.llegada.slice(0, 7) === r.salida.slice(0, 7)
-      ? `Del ${diaDe(r.llegada)} al ${diaDe(r.salida)} de ${mesDe(r.salida)}`
-      : `Del ${diaDe(r.llegada)} de ${mesDe(r.llegada)} al ${diaDe(r.salida)} de ${mesDe(r.salida)}`;
-    return `${rango}, ${n} ${n === 1 ? "noche" : "noches"}`;
-  };
+  const textoHuespedes = () => huespedesEnTexto(r.adultos, r.ninos);
+  const textoFechas = () => (r.llegada ? `${rangoDeFechas(r.llegada, r.salida)}, ${nochesEnTexto(nochesEntre(r.llegada, r.salida))}` : "Todavía no tengo fechas");
   const opciones = () => (personas() > 7 ? [] : ordenarOpciones({ personas: personas(), preferencia: "justo", llegada: r.llegada, salida: r.salida }));
   const hayLugar = (a) => estaLibre(a, r.llegada, r.salida) !== false;
 
@@ -1529,20 +1487,7 @@ function activarChat() {
     return r.llegada ? "Disponibilidad a confirmar por WhatsApp" : "";
   };
 
-  const mensaje = () => {
-    const a = r.alojamiento;
-    const p = a ? precio(a) : null;
-    return [
-      "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
-      `Adultos: ${r.adultos}`,
-      `Menores: ${r.ninos}`,
-      ...(r.llegada ? [`Check-in: ${aTexto(r.llegada)}`, `Check-out: ${aTexto(r.salida)}`] : ["Fechas: a definir"]),
-      a && `Me interesa: ${a.nombre}`,
-      p && p.valor !== "Precio a consultar" && `Precio que vi en la web: ${p.valor.replace(/^Desde/, "desde")}${p.detalle ? `, ${p.detalle.replace(/\.$/, "")}` : ""}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-  };
+  const mensaje = () => mensajeDeConsulta(r, r.alojamiento);
 
   // ----- Piezas -----
   const burbuja = (texto, quien) => crear("p", { className: `chat-msj chat-${quien}`, textContent: texto });
@@ -1683,8 +1628,7 @@ function activarChat() {
     if (r.llegada && !lista.some(hayLugar)) return "En esas fechas no figura disponibilidad. Podés probar con otras fechas o consultarnos igual.";
     return `Para ${textoPersonas()}${r.llegada ? " en esas fechas" : ""}, esto es lo que tenemos:`;
   };
-  // Mismas palabras que la guía: en qué meses y qué días tiene libres ese alojamiento.
-  const textoSinLugar = (a) => `${a.nombre} no figura libre en esas fechas. En ${mesesLibres(a)} está disponible: ${fechasLargas(a).join(", ").toLowerCase()}.`;
+  const textoSinLugar = (a) => `${a.nombre} no figura libre en esas fechas. En su calendario podés ver qué días tiene libres.`;
   const PREGUNTAS = [() => "¿Cuántas personas son?", () => "¿En qué fechas querés venir?", preguntaAlojamiento, () => "Listo, esto es lo que vas a consultar."];
   const RESPUESTAS = [textoHuespedes, textoFechas, () => (r.alojamiento ? r.alojamiento.nombre : opciones().length ? "Todavía no sé cuál" : "Consultar igual")];
   const CONTROLES = [controlesPersonas, controlesFechas, controlesAlojamiento, controlesResumen];
@@ -1817,11 +1761,10 @@ async function iniciar() {
   pintarReels();
   activarPortada();
   activarTrazos();
-  activarFiltro();
   activarReservas();
   activarFicha();
   activarVisor();
-  activarGuia();
+  activarBusqueda();
   activarMenu();
   activarBarra();
   activarChat();
