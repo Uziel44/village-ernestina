@@ -287,7 +287,11 @@ input[type="date"] { cursor: pointer; }
 }
 
 /* ---------- Alojamientos ---------- */
-.alojamientos { background: var(--papel); }
+.alojamientos { background: var(--papel); padding-top: clamp(1.25rem, 2.5vw, 2rem); }
+/* Encabezado mínimo: el título y la nota de fechas en una sola fila (en el celular, una debajo de la otra). */
+.alojamientos .encabezado { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; margin-bottom: 1rem; }
+.alojamientos .encabezado h2 { font-size: 1.6rem; }
+.alojamientos .encabezado p { flex: 1 1 22rem; max-width: none; margin: 0; font-size: .875rem; line-height: 1.4; }
 .filtro-resultado { margin: 0 0 1rem; }
 .filtro-resultado:empty { display: none; }
 
