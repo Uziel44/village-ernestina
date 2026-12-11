@@ -223,6 +223,12 @@ document.addEventListener("click", (evento) => {
   abrirWhatsApp(enlace.dataset.whatsapp, desde);
 });
 
+// En los campos de fecha, un clic en cualquier parte abre el calendario, no solo en el ícono.
+document.addEventListener("click", (evento) => {
+  const campo = evento.target.closest('input[type="date"]');
+  try { campo?.showPicker?.(); } catch {} // si el navegador no lo permite, queda el campo de siempre
+});
+
 /* ---------- Tarifas ---------- */
 
 const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
@@ -614,7 +620,10 @@ const rangoDeFechas = (llegada, salida) =>
   llegada.slice(0, 7) === salida.slice(0, 7)
     ? `Del ${diaDe(llegada)} al ${diaDe(salida)} de ${mesDe(salida)}`
     : `Del ${diaDe(llegada)} de ${mesDe(llegada)} al ${diaDe(salida)} de ${mesDe(salida)}`;
-const huespedesEnTexto = (adultos, ninos) => `${adultos} ${adultos === 1 ? "adulto" : "adultos"}${ninos ? ` y ${ninos} ${ninos === 1 ? "menor" : "menores"}` : ""}`;
+// El último valor de «Menores» se muestra como «+7» y quiere decir 7 o más.
+const MENORES_TOPE = 7;
+const menoresEnTexto = (ninos) => (Number(ninos) >= MENORES_TOPE ? `${MENORES_TOPE} o más` : String(ninos));
+const huespedesEnTexto = (adultos, ninos) => `${adultos} ${adultos === 1 ? "adulto" : "adultos"}${ninos ? ` y ${menoresEnTexto(ninos)} ${ninos === 1 ? "menor" : "menores"}` : ""}`;
 
 // El mensaje de WhatsApp de una consulta. Sin fechas dice «a definir»; con un alojamiento suma el precio que se vio en la web.
 function mensajeDeConsulta({ adultos, ninos, llegada, salida }, a) {
@@ -622,7 +631,7 @@ function mensajeDeConsulta({ adultos, ninos, llegada, salida }, a) {
   return [
     "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
     `Adultos: ${adultos}`,
-    `Menores: ${ninos}`,
+    `Menores: ${menoresEnTexto(ninos)}`,
     ...(llegada ? [`Check-in: ${aTexto(llegada)}`, `Check-out: ${aTexto(salida)}`] : ["Fechas: a definir"]),
     a && `Me interesa: ${a.nombre}`,
     p && `Precio que vi en la web: ${p.valor.replace(/^Desde/, "desde")}${p.detalle ? `, ${p.detalle.replace(/\.$/, "")}` : ""}`,
@@ -673,7 +682,7 @@ function activarReservas() {
         `Check-in: ${aTexto(d.llegada)}`,
         `Check-out: ${aTexto(d.salida)}`,
         `Adultos: ${d.adultos}`,
-        `Menores: ${d.ninos}`,
+        `Menores: ${menoresEnTexto(d.ninos)}`,
         d.alojamiento && `Alojamiento: ${d.alojamiento}`,
         d.comentario?.trim() && `Comentario: ${d.comentario.trim()}`,
       ];
@@ -1272,7 +1281,7 @@ function activarBusqueda() {
   let b = null; // { llegada, salida, adultos, ninos } de la búsqueda que se está mostrando
 
   const huespedes = () => b.adultos + b.ninos;
-  const textoHuespedes = () => `${huespedes()} ${huespedes() === 1 ? "huésped" : "huéspedes"}`;
+  const textoHuespedes = () => `${huespedes()}${b.ninos >= MENORES_TOPE ? " o más" : ""} ${huespedes() === 1 ? "huésped" : "huéspedes"}`;
   // libre: figura libre. consultar: sin dato para esas fechas. ocupado: figura ocupado. chico: no alcanza para tantos huéspedes.
   const estadoDe = (a) => {
     if (a.capacidad < huespedes()) return "chico";
@@ -1500,7 +1509,8 @@ function activarChat() {
   const controlesPersonas = () => {
     const numeros = (desde, hasta, actual) => Array.from({ length: hasta - desde + 1 }, (_, i) => crear("option", { value: desde + i, textContent: desde + i, selected: desde + i === actual }));
     const adultos = crear("select", { name: "adultos" }, ...numeros(1, 7, r.adultos));
-    const ninos = crear("select", { name: "ninos" }, ...numeros(0, 4, r.ninos));
+    const ninos = crear("select", { name: "ninos" }, ...numeros(0, MENORES_TOPE, r.ninos));
+    ninos.lastElementChild.textContent = `+${MENORES_TOPE}`;
     const form = crear("form", { className: "reserva chat-form" },
       crear("label", {}, "Adultos", adultos),
       crear("label", {}, "Menores", ninos),
@@ -1656,7 +1666,7 @@ function activarChat() {
     if (!f) return;
     const d = Object.fromEntries(new FormData(f));
     r.adultos = Math.min(7, Math.max(1, Number(d.adultos) || 2));
-    r.ninos = Math.min(4, Math.max(0, Number(d.ninos) || 0));
+    r.ninos = Math.min(MENORES_TOPE, Math.max(0, Number(d.ninos) || 0));
     if (d.llegada && d.salida && d.llegada >= hoy && d.salida > d.llegada) Object.assign(r, { llegada: d.llegada, salida: d.salida });
   }
 
