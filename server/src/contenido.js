@@ -5,6 +5,8 @@
    - Una foto es una de estas dos cosas, y nada más:
        /img/...                una de las que ya están en el repositorio
        /api/fotos/<hash>.ext   una subida desde el panel (se mira el contenido real del archivo, no lo que diga el navegador)
+   - Una tarjeta de «Experiencias» tiene de 1 a 10 fotos ("images"); la primera es la portada. "image" es siempre esa portada:
+     así las tarjetas guardadas antes con una sola foto, y quien todavía lee "image", siguen andando.
    - Una edición por vez (cola) y escritura atómica (archivo temporal + rename). */
 const crypto = require('crypto');
 const fs = require('fs/promises');
@@ -13,6 +15,7 @@ const SEMILLA = require('./semilla');
 
 const MAX_FOTOS = 12;
 const MAX_EXPERIENCIAS = 12;
+const MAX_FOTOS_EXPERIENCIA = 10;
 const MAX_TITULO = 60;
 const MAX_TEXTO = 160;
 const MAX_IMAGEN = 8 * 1024 * 1024;
@@ -52,6 +55,12 @@ function limpiarTexto(valor, max, campo, queEs) {
   if (t.length > max) throw invalido(`${queEs} puede tener hasta ${max} letras.`, campo);
   return t;
 }
+
+/* Las fotos de una tarjeta, siempre como lista ("images") más su portada ("image"), venga como venga lo guardado. */
+const conFotos = e => {
+  const images = Array.isArray(e.images) && e.images.length ? [...e.images] : (e.image ? [e.image] : []);
+  return { ...e, images, image: images[0] };
+};
 
 /* ---------- Precios, temporadas y días libres ---------- */
 const fechaValida = f => {
@@ -154,7 +163,7 @@ function crearContenidoStore({ dir }) {
   const cargar = async () => {
     let g = {};
     try { g = JSON.parse(await fs.readFile(archivoJson, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-    const experiencias = Array.isArray(g.experiencias) ? g.experiencias : SEMILLA.EXPERIENCIAS.map(e => ({ ...e }));
+    const experiencias = (Array.isArray(g.experiencias) ? g.experiencias : SEMILLA.EXPERIENCIAS).map(conFotos);
     const alojamientos = {};
     for (const id of Object.keys(SEMILLA.ALOJAMIENTOS)) {
       const mias = g.alojamientos && g.alojamientos[id];
@@ -182,7 +191,7 @@ function crearContenidoStore({ dir }) {
 
   const usadas = estado => new Set([
     ...Object.values(estado.alojamientos).flat(),
-    ...estado.experiencias.map(e => e.image),
+    ...estado.experiencias.flatMap(e => e.images),
   ].map(u => (SUBIDA.exec(u || '') || [])[1]).filter(Boolean));
 
   /* Borra del disco las fotos subidas que ya nadie usa y tienen más de 1 hora (da tiempo a terminar de armar una lista) */
@@ -205,17 +214,25 @@ function crearContenidoStore({ dir }) {
     const title = limpiarTexto(cuerpo.title, MAX_TITULO, 'title', 'El título');
     if (!title) throw invalido('Escribí el título de la tarjeta.', 'title');
     const text = limpiarTexto(cuerpo.text, MAX_TEXTO, 'text', 'El texto');
-    if (!cuerpo.image) throw invalido('Falta la foto: subí una imagen.', 'image');
-    const image = await validarFoto(cuerpo.image, 'image');
-    const e = { title, text, image };
-    if (anterior && anterior.pos && anterior.image === image) e.pos = anterior.pos;         // el encuadre solo vale para la misma foto
+    // "images" es la lista de fotos (la primera es la portada). Un panel viejo, con la página sin recargar, manda una sola
+    // "image": cuenta como portada y no pisa las otras fotos que la tarjeta ya tenga.
+    let lista = cuerpo.images;
+    if (lista === undefined) lista = cuerpo.image ? [cuerpo.image, ...(anterior ? anterior.images.slice(1).filter(u => u !== cuerpo.image) : [])] : [];
+    if (!Array.isArray(lista)) throw invalido('Las fotos no son válidas.', 'images');
+    if (!lista.length) throw invalido('Falta la foto: subí una imagen.', 'images');
+    if (lista.length > MAX_FOTOS_EXPERIENCIA) throw invalido(`Cada tarjeta puede tener hasta ${MAX_FOTOS_EXPERIENCIA} fotos.`, 'images');
+    if (new Set(lista).size !== lista.length) throw invalido('Hay una foto repetida.', 'images');
+    const images = [];
+    for (const f of lista) images.push(await validarFoto(f, 'images'));
+    const e = { title, text, image: images[0], images };
+    if (anterior && anterior.pos && anterior.image === e.image) e.pos = anterior.pos;       // el encuadre solo vale para la misma portada
     return e;
   }
 
   const noEncontrada = () => new ContenidoError(404, 'Esa tarjeta ya no existe. Actualizá la lista.');
 
   return {
-    maximos: { fotos: MAX_FOTOS, experiencias: MAX_EXPERIENCIAS, titulo: MAX_TITULO, texto: MAX_TEXTO, imagen: MAX_IMAGEN },
+    maximos: { fotos: MAX_FOTOS, fotosExperiencia: MAX_FOTOS_EXPERIENCIA, experiencias: MAX_EXPERIENCIAS, titulo: MAX_TITULO, texto: MAX_TEXTO, imagen: MAX_IMAGEN },
     leer: () => enCola(cargar),
 
     /* Lo mismo que leer(), pero para el público: sin nombres de huéspedes ni pagos y con la disponibilidad ya calculada */
@@ -321,7 +338,7 @@ function crearContenidoStore({ dir }) {
       const anterior = estado.experiencias[i];
       estado.experiencias[i] = { id, ...(await validarExperiencia(cuerpo, anterior)) };
       await guardar(estado);
-      await barrer(estado, nombresSubidos([anterior.image]));
+      await barrer(estado, nombresSubidos(anterior.images));
       return { ...estado.experiencias[i] };
     }),
 
@@ -331,7 +348,7 @@ function crearContenidoStore({ dir }) {
       if (i < 0) throw noEncontrada();
       const [quitada] = estado.experiencias.splice(i, 1);
       await guardar(estado);
-      await barrer(estado, nombresSubidos([quitada.image]));
+      await barrer(estado, nombresSubidos(quitada.images));
     }),
 
     moverExperiencia: (id, direccion) => enCola(async () => {

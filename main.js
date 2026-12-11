@@ -352,11 +352,21 @@ function anchosMosaico(cantidad) {
 function pintarExperiencias() {
   $("#experiencias").hidden = !EXPERIENCIAS.length;
   const anchos = anchosMosaico(EXPERIENCIAS.length);
+  // Cada tarjeta puede tener varias fotos ("fotos"; la primera es la portada y "foto"). El visor recorre las fotos de todas
+  // las tarjetas en orden, y al tocar una se abre en la primera de esa tarjeta.
+  const laminas = [];
+  const primera = EXPERIENCIAS.map((e) => {
+    const fotos = e.fotos?.length ? e.fotos : [e.foto];
+    const inicio = laminas.length;
+    fotos.forEach((f, k) => laminas.push({ titulo: e.titulo, texto: e.texto, foto: f, alt: fotos.length > 1 ? `${e.titulo}, foto ${k + 1} de ${fotos.length}` : e.titulo }));
+    return inicio;
+  });
   $("#lista-experiencias").append(
     ...EXPERIENCIAS.map((e, i) => {
+      const cuantas = e.fotos?.length || 1;
       const abrir = crear("button", { type: "button", className: "mosaico-abrir" });
-      abrir.setAttribute("aria-label", `Ver en grande: ${e.titulo}`);
-      abrir.addEventListener("click", () => abrirVisor(EXPERIENCIAS, i));
+      abrir.setAttribute("aria-label", cuantas > 1 ? `Ver las ${cuantas} fotos: ${e.titulo}` : `Ver en grande: ${e.titulo}`);
+      abrir.addEventListener("click", () => abrirVisor(laminas, primera[i]));
       const tarjeta = crear(
         "figure",
         {},
@@ -364,6 +374,11 @@ function pintarExperiencias() {
         crear("figcaption", {}, crear("h3", { textContent: e.titulo }), crear("p", { textContent: e.texto })),
         abrir
       );
+      if (cuantas > 1) {
+        const etiqueta = crear("span", { className: "mosaico-fotos", textContent: `${cuantas} fotos` });
+        etiqueta.setAttribute("aria-hidden", "true"); // el botón ya lo dice
+        tarjeta.append(etiqueta);
+      }
       tarjeta.dataset.ancho = anchos[i];
       return tarjeta;
     })
@@ -1719,6 +1734,8 @@ function activarBarra() {
 // Si no responde a tiempo o algo no cuadra, queda lo que está escrito más arriba: la web nunca se rompe por esto.
 const FOTO_DEL_SERVIDOR = /^\/(?:img\/[\w./-]{1,140}|api\/fotos\/[a-f0-9]{32}\.(?:jpg|png|webp))$/;
 const textoValido = (x, max) => typeof x === "string" && x.length <= max;
+// Una tarjeta de «Experiencias» trae de 1 a 10 fotos ("images"; la primera es la portada). Si el servidor no las manda, se acepta.
+const fotosValidas = (lista) => lista === undefined || (Array.isArray(lista) && lista.length >= 1 && lista.length <= 10 && lista.every((f) => typeof f === "string" && FOTO_DEL_SERVIDOR.test(f)));
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 // Precios, temporadas y días libres que cargó el panel. Si algo no tiene la forma esperada, no se toca nada.
@@ -1755,8 +1772,8 @@ async function cargarContenido() {
       a.fotos = fotos;
     });
     aplicarPrecios(c?.precios);
-    if (Array.isArray(c?.experiencias) && c.experiencias.every((e) => textoValido(e?.title, 80) && textoValido(e?.text ?? "", 200) && FOTO_DEL_SERVIDOR.test(e?.image ?? ""))) {
-      EXPERIENCIAS.splice(0, EXPERIENCIAS.length, ...c.experiencias.map((e) => ({ titulo: e.title, texto: e.text ?? "", foto: e.image, posicion: e.pos })));
+    if (Array.isArray(c?.experiencias) && c.experiencias.every((e) => textoValido(e?.title, 80) && textoValido(e?.text ?? "", 200) && FOTO_DEL_SERVIDOR.test(e?.image ?? "") && fotosValidas(e?.images))) {
+      EXPERIENCIAS.splice(0, EXPERIENCIAS.length, ...c.experiencias.map((e) => ({ titulo: e.title, texto: e.text ?? "", foto: e.image, fotos: e.images ?? [e.image], posicion: e.pos })));
     }
   } catch {
     /* sin servidor o sin respuesta: se usa lo de siempre */

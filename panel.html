@@ -121,7 +121,7 @@
       <div class="tablero-cabeza">
         <div>
           <h1>Tarjetas de Experiencias</h1>
-          <p>Las que se ven con foto debajo de los alojamientos. Agregá, editá, quitá o cambiá el orden con las flechas.</p>
+          <p>Las que se ven con foto debajo de los alojamientos. Cada una puede tener hasta 10 fotos. Agregá, editá, quitá o cambiá el orden con las flechas.</p>
         </div>
         <div class="tablero-acciones"><button class="boton boton-oliva" type="button" data-agregar>Agregar tarjeta</button></div>
       </div>
@@ -139,11 +139,14 @@
         <label for="tarjeta-texto">Texto corto <span class="dialogo-cuenta" data-cuenta>0 de 160</span></label>
         <textarea id="tarjeta-texto" name="text" rows="3" maxlength="160"></textarea>
         <div class="dialogo-foto">
-          <div class="dialogo-vista" data-vista-foto><span>Sin foto</span></div>
-          <div class="dialogo-foto-acciones">
-            <label class="boton boton-linea dialogo-elegir">Elegir foto<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" data-archivo hidden></label>
-            <p class="dialogo-ayuda">JPG, PNG o WebP. Se achica sola y se sube al tocar «Guardar».</p>
+          <div class="dialogo-fotos-cabeza">
+            <p class="dialogo-fotos-titulo" id="tarjeta-fotos-titulo">Fotos <span class="dialogo-cuenta" data-cuenta-fotos>0 de 10</span></p>
+            <button class="boton boton-linea dialogo-elegir" type="button" data-elegir>Agregar fotos</button>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple data-archivo hidden>
           </div>
+          <p class="dialogo-vacio" data-sin-fotos>Todavía no hay fotos. Tocá «Agregar fotos».</p>
+          <ul class="aloj-fotos dialogo-fotos" data-fotos-tarjeta aria-labelledby="tarjeta-fotos-titulo"></ul>
+          <p class="dialogo-ayuda">JPG, PNG o WebP. Hasta 10 fotos: la primera es la portada, la que se ve en la tarjeta; el resto se ve al tocarla. Se achican solas y se suben al tocar «Guardar».</p>
         </div>
         <p class="aviso-panel" role="alert" data-aviso-dialogo></p>
         <div class="dialogo-botones">

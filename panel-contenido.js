@@ -1,8 +1,9 @@
 /* Panel: fotos de los alojamientos y tarjetas de «Experiencias» (pestañas de panel.html). JS vanilla. API del servidor:
-     GET  /api/admin/contenido                  -> { alojamientos: { id: [url, ...] }, experiencias: [{ id, title, text, image }] }
+     GET  /api/admin/contenido                  -> { alojamientos: { id: [url, ...] }, experiencias: [{ id, title, text, image, images }] }
      POST /api/admin/foto                       -> { url }  (el cuerpo es la foto, ya achicada)
      PUT  /api/admin/alojamientos/:id/fotos     -> { fotos: [url, ...] }  la primera es la de perfil
      POST /api/admin/experiencias, PUT/DELETE /api/admin/experiencias/:id, POST .../:id/mover
+       (el cuerpo de una tarjeta es { title, text, images: [url, ...] }: de 1 a 10 fotos, la primera es la portada y "image")
    Las fotos se achican en el navegador (WebP, máximo 1600 px de lado) antes de subirlas. Todo texto se pone con textContent. */
 (() => {
   "use strict";
@@ -13,6 +14,7 @@
   const MAX_LADO = 1600;
   const CALIDAD = 0.85;
   const MAX_FOTOS = 12;
+  const MAX_FOTOS_TARJETA = 10;
   const MAX_EXPERIENCIAS = 12;
   const $ = (selector, raiz = document) => raiz.querySelector(selector);
   const crear = (etiqueta, clase, ...hijos) => {
@@ -238,70 +240,147 @@
   const dialogoTarjeta = $("[data-dialogo-tarjeta]");
   const formTarjeta = $("[data-form-tarjeta]", dialogoTarjeta);
   const avisoDialogo = $("[data-aviso-dialogo]", dialogoTarjeta);
-  const vistaFoto = $("[data-vista-foto]", dialogoTarjeta);
+  const listaFotos = $("[data-fotos-tarjeta]", dialogoTarjeta);
+  const sinFotos = $("[data-sin-fotos]", dialogoTarjeta);
   const archivoTarjeta = $("[data-archivo]", dialogoTarjeta);
+  const elegirFotos = $("[data-elegir]", dialogoTarjeta);
   const cuenta = $("[data-cuenta]", dialogoTarjeta);
+  const cuentaFotos = $("[data-cuenta-fotos]", dialogoTarjeta);
   const guardarTarjeta = $("[data-guardar]", dialogoTarjeta);
   let editando = null; // la tarjeta que se edita, o null si es nueva
-  let fotoNueva = null; // { blob, vista } elegida y todavía sin subir
+  // Las fotos de la tarjeta, en orden (la primera es la portada): { url } si ya está en el servidor,
+  // { blob, vista } si se eligió y todavía no se subió (se sube al tocar «Guardar»).
+  let fotos = [];
+  let trabajando = false; // preparando o guardando fotos: no se toca nada hasta que termine
+  let apertura = 0; // cuenta las veces que se abrió o cerró el cuadro, para no seguir con algo de una vez anterior
 
-  const pintarVistaFoto = (src) => {
-    vistaFoto.replaceChildren(src ? Object.assign(crear("img"), { src, alt: "Vista previa de la foto" }) : crear("span", "", "Sin foto"));
-    vistaFoto.classList.toggle("is-vacia", !src);
-  };
-  const soltarVista = () => { if (fotoNueva) URL.revokeObjectURL(fotoNueva.vista); fotoNueva = null; };
+  const soltarVistas = () => { for (const f of fotos) if (f.vista) URL.revokeObjectURL(f.vista); fotos = []; };
   const contar = () => { cuenta.textContent = `${formTarjeta.elements.text.value.length} de 160`; };
   formTarjeta.elements.text.addEventListener("input", contar);
 
+  // Grilla de fotos del cuadro: las mismas miniaturas y botones que en Alojamientos; acá la primera es la portada.
+  const pintarFotos = () => {
+    const lleno = fotos.length >= MAX_FOTOS_TARJETA;
+    cuentaFotos.textContent = `${fotos.length} de ${MAX_FOTOS_TARJETA}`;
+    elegirFotos.disabled = trabajando || lleno;
+    elegirFotos.title = lleno ? `Ya hay ${MAX_FOTOS_TARJETA} fotos, que es el máximo. Quitá alguna para agregar otra.` : "";
+    guardarTarjeta.disabled = trabajando;
+    sinFotos.hidden = fotos.length > 0;
+    listaFotos.hidden = fotos.length === 0;
+    listaFotos.replaceChildren(...fotos.map((f, i) => {
+      const miniatura = Object.assign(crear("img"), { src: f.vista || f.url, alt: `Foto ${i + 1} de la tarjeta` });
+      const quitar = icono("papelera", "Quitar esta foto", "boton-icono boton-icono-quitar", () => quitarFoto(f), `Quitar la foto ${i + 1}`);
+      const pie = i === 0
+        ? crear("span", "aloj-chip", icono("estrella"), "Portada")
+        : icono("estrella", "Hacer portada", "boton-icono boton-icono-perfil", () => hacerPortada(f), `Hacer portada la foto ${i + 1}`, "Hacer portada");
+      quitar.disabled = trabajando;
+      if (pie.tagName === "BUTTON") pie.disabled = trabajando;
+      return crear("li", i === 0 ? "es-perfil" : "", miniatura, quitar, pie);
+    }));
+  };
+
+  // Quitar o cambiar la portada solo toca la lista del cuadro: no se guarda nada hasta tocar «Guardar» (Cancelar lo deshace).
+  const quitarFoto = (f) => {
+    const i = fotos.indexOf(f);
+    if (i < 0 || trabajando) return;
+    if (f.vista) URL.revokeObjectURL(f.vista);
+    fotos.splice(i, 1);
+    avisoDialogo.textContent = "";
+    pintarFotos();
+    const quedan = listaFotos.querySelectorAll(".boton-icono-quitar"); // el foco pasa a la foto que ocupó su lugar
+    (quedan[Math.min(i, quedan.length - 1)] || elegirFotos).focus();
+  };
+  const hacerPortada = (f) => {
+    const i = fotos.indexOf(f);
+    if (i < 1 || trabajando) return;
+    fotos.splice(i, 1);
+    fotos.unshift(f);
+    avisoDialogo.textContent = "";
+    pintarFotos();
+    (listaFotos.querySelector(".boton-icono-perfil") || elegirFotos).focus();
+  };
+
+  elegirFotos.addEventListener("click", () => archivoTarjeta.click());
   archivoTarjeta.addEventListener("change", async () => {
-    const f = archivoTarjeta.files && archivoTarjeta.files[0];
+    const archivos = [...archivoTarjeta.files];
     archivoTarjeta.value = "";
-    if (!f) return;
-    avisoDialogo.textContent = "Preparando la foto…";
-    try {
-      const blob = await achicar(f);
-      soltarVista();
-      fotoNueva = { blob, vista: URL.createObjectURL(blob) };
-      pintarVistaFoto(fotoNueva.vista);
-      avisoDialogo.textContent = "";
-    } catch (_) {
-      avisoDialogo.textContent = NO_LEE;
+    if (!archivos.length || trabajando) return;
+    const mia = apertura;
+    const entran = archivos.slice(0, MAX_FOTOS_TARJETA - fotos.length);
+    const sobran = archivos.length - entran.length;
+    let noLeidas = 0;
+    trabajando = true;
+    pintarFotos();
+    for (const [n, archivo] of entran.entries()) {
+      avisoDialogo.textContent = entran.length > 1 ? `Preparando la foto ${n + 1} de ${entran.length}…` : "Preparando la foto…";
+      try {
+        const blob = await achicar(archivo);
+        if (mia !== apertura) return; // se cerró el cuadro mientras tanto
+        fotos.push({ blob, vista: URL.createObjectURL(blob) });
+        pintarFotos();
+      } catch (_) {
+        if (mia !== apertura) return;
+        noLeidas++;
+      }
     }
+    trabajando = false;
+    pintarFotos();
+    const avisos = [];
+    if (noLeidas) avisos.push(noLeidas === 1 ? "No pudimos leer una de las fotos. Probá con una JPG, PNG o WebP." : `No pudimos leer ${noLeidas} de las fotos. Probá con JPG, PNG o WebP.`);
+    if (sobran) avisos.push(`${sobran === 1 ? "Una foto quedó afuera" : `${sobran} fotos quedaron afuera`} por el máximo de ${MAX_FOTOS_TARJETA}.`);
+    avisoDialogo.textContent = avisos.join(" ");
+    // Con 10 fotos «Agregar fotos» queda apagado: el foco pasa a la primera foto para no perderse
+    (elegirFotos.disabled ? listaFotos.querySelector(".boton-icono-quitar") : elegirFotos)?.focus();
   });
 
   const abrirTarjeta = (tarjeta) => {
     editando = tarjeta;
-    soltarVista();
+    apertura++;
+    soltarVistas();
+    trabajando = false;
+    fotos = tarjeta ? (tarjeta.images?.length ? tarjeta.images : [tarjeta.image]).map((url) => ({ url })) : [];
     $("[data-dialogo-titulo]", dialogoTarjeta).textContent = tarjeta ? "Editar tarjeta" : "Agregar tarjeta";
     formTarjeta.elements.title.value = tarjeta ? tarjeta.title : "";
     formTarjeta.elements.text.value = tarjeta ? tarjeta.text : "";
-    pintarVistaFoto(tarjeta ? tarjeta.image : "");
     avisoDialogo.textContent = "";
-    guardarTarjeta.disabled = false;
+    pintarFotos();
     contar();
     dialogoTarjeta.showModal();
     formTarjeta.elements.title.focus();
   };
-  $("[data-cancelar]", dialogoTarjeta).addEventListener("click", () => dialogoTarjeta.close());
-  dialogoTarjeta.addEventListener("close", soltarVista);
+  $("[data-cancelar]", dialogoTarjeta).addEventListener("click", () => { if (!trabajando) dialogoTarjeta.close(); });
+  dialogoTarjeta.addEventListener("cancel", (e) => { if (trabajando) e.preventDefault(); }); // Esc no corta una subida a la mitad
+  dialogoTarjeta.addEventListener("close", () => { apertura++; soltarVistas(); trabajando = false; });
 
   formTarjeta.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (trabajando) return;
     const title = formTarjeta.elements.title.value.trim();
     const text = formTarjeta.elements.text.value.trim();
     if (!title) return (avisoDialogo.textContent = "Escribí el título de la tarjeta.");
-    if (!fotoNueva && !(editando && editando.image)) return (avisoDialogo.textContent = "Falta la foto: elegí una imagen.");
-    guardarTarjeta.disabled = true;
-    avisoDialogo.textContent = fotoNueva ? "Subiendo la foto…" : "Guardando…";
+    if (!fotos.length) return (avisoDialogo.textContent = "Falta la foto: elegí una imagen.");
+    trabajando = true;
+    pintarFotos();
+    let alGuardar = false; // ya subió todas las fotos: lo que falle desde acá es el guardado de la tarjeta
     try {
-      const image = fotoNueva ? (await llamar("POST", "/admin/foto", fotoNueva.blob)).url : editando.image;
-      if (editando) await llamar("PUT", `/admin/experiencias/${editando.id}`, { title, text, image });
-      else await llamar("POST", "/admin/experiencias", { title, text, image });
+      const nuevas = fotos.filter((f) => !f.url);
+      for (const [n, f] of nuevas.entries()) {
+        avisoDialogo.textContent = nuevas.length > 1 ? `Subiendo la foto ${n + 1} de ${nuevas.length}…` : "Subiendo la foto…";
+        f.url = (await llamar("POST", "/admin/foto", f.blob)).url; // si una falla, las que ya subieron no se repiten al reintentar
+      }
+      alGuardar = true;
+      avisoDialogo.textContent = "Guardando…";
+      const images = fotos.map((f) => f.url);
+      if (editando) await llamar("PUT", `/admin/experiencias/${editando.id}`, { title, text, images });
+      else await llamar("POST", "/admin/experiencias", { title, text, images });
       dialogoTarjeta.close();
       await recargarExp("Guardado. Se ve en la web al recargarla.");
     } catch (err) {
       avisoDialogo.textContent = mensajeDe(err);
-      guardarTarjeta.disabled = false;
+      // Si el servidor no aceptó la tarjeta, las fotos recién subidas se vuelven a subir en el próximo intento (podrían haberse borrado)
+      if (alGuardar) for (const f of fotos) if (f.blob) delete f.url;
+      trabajando = false;
+      pintarFotos();
     }
   });
 
@@ -339,17 +418,18 @@
         b.disabled = deshabilitada;
         return b;
       };
+      const cuantas = t.images?.length || 1;
       const li = crear("li", "exp");
       li.dataset.id = t.id;
       li.append(
         Object.assign(crear("img", "exp-foto"), { src: t.image, alt: "", loading: "lazy" }),
-        crear("div", "exp-texto", crear("h2", "", t.title), crear("p", "", t.text || "Sin texto")),
+        crear("div", "exp-texto", crear("h2", "", t.title), crear("p", "", t.text || "Sin texto"), ...(cuantas > 1 ? [crear("p", "exp-cuenta", `${cuantas} fotos`)] : [])),
         crear("div", "exp-acciones",
           crear("div", "exp-orden", flecha("arriba", "Subir", "↑", i === 0), flecha("abajo", "Bajar", "↓", i === lista.length - 1)),
           boton("Editar", "boton-linea", () => abrirTarjeta(t), `Editar ${t.title}`),
           boton("Eliminar", "boton-linea boton-quitar", () => pedirConfirmacion({
             titulo: `¿Eliminar «${t.title}»?`,
-            texto: "Deja de verse en la web y se borra su foto del servidor. Esta acción no se puede deshacer.",
+            texto: `Deja de verse en la web y se ${cuantas > 1 ? "borran sus fotos" : "borra su foto"} del servidor. Esta acción no se puede deshacer.`,
             alConfirmar: async () => {
               try { await llamar("DELETE", `/admin/experiencias/${t.id}`); await recargarExp("Se eliminó la tarjeta."); }
               catch (e) { estadoExp.textContent = mensajeDe(e); }
@@ -378,8 +458,9 @@
     dialogoBorrar.close();
     if (hacer) hacer();
   });
-  // Un clic en el fondo oscuro cierra el cuadro
-  for (const d of [dialogoBorrar, dialogoTarjeta]) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+  // Un clic en el fondo oscuro cierra el cuadro (no uno en su margen interno, ni mientras se suben fotos)
+  const fuera = (d, e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  for (const d of [dialogoBorrar, dialogoTarjeta]) d.addEventListener("click", (e) => { if (e.target === d && fuera(d, e) && !(d === dialogoTarjeta && trabajando)) d.close(); });
 
   /* ---------- Cuándo se carga ---------- */
   let cargado = false;

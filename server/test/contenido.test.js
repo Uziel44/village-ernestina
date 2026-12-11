@@ -259,3 +259,90 @@ test('una experiencia que se borra suelta su foto subida', async () => {
     assert.ok(!fs.existsSync(path.join(dir, 'fotos', path.basename(url))));
   });
 });
+
+/* ───────── Varias fotos por experiencia (hasta 10; la primera es la portada) ───────── */
+const subir = async (a, buffer) => (await (await a('POST', '/admin/foto', buffer, 'application/octet-stream')).json()).url;
+const estaticas = n => Array.from({ length: n }, (_, i) => `/img/${20 + i}.jpeg`);
+
+test('una experiencia puede tener varias fotos: la primera es la portada y la web las recibe todas', async () => {
+  const { app, dir } = nuevo();
+  await servir(app, async base => {
+    const a = api(base, await entrar(base));
+    const [u1, u2, u3] = [await subir(a, JPG), await subir(a, PNG), await subir(a, WEBP)];
+    const r = await a('POST', '/admin/experiencias', { title: 'Pileta', text: 'De dos niveles.', images: [u2, u1, u3] });
+    assert.equal(r.status, 201);
+    const nueva = await r.json();
+    assert.deepEqual(nueva.images, [u2, u1, u3]);
+    assert.equal(nueva.image, u2);                                                      // "image" sigue siendo la portada
+    const publica = (await (await api(base, null)('GET', '/contenido')).json()).experiencias.find(e => e.id === nueva.id);
+    assert.deepEqual(publica.images, [u2, u1, u3]);
+    assert.equal(publica.image, u2);
+    for (const u of [u1, u2, u3]) assert.ok(fs.existsSync(path.join(dir, 'fotos', path.basename(u))));
+    const otro = crearContenidoStore({ dir });                                           // y sobreviven a un reinicio
+    assert.deepEqual((await otro.leer()).experiencias.find(e => e.id === nueva.id).images, [u2, u1, u3]);
+  });
+});
+
+test('una experiencia admite hasta 10 fotos; vacía, repetidas, de más o ajenas se rechazan', async () => {
+  const { app } = nuevo();
+  await servir(app, async base => {
+    const a = api(base, await entrar(base));
+    const ok = { title: 'Algo', text: '' };
+    const diez = await a('POST', '/admin/experiencias', { ...ok, images: estaticas(10) });
+    assert.equal(diez.status, 201);
+    assert.equal((await diez.json()).images.length, 10);
+    const demas = await a('POST', '/admin/experiencias', { ...ok, images: estaticas(11) });
+    assert.equal(demas.status, 400);
+    assert.match((await demas.json()).error, /10/);
+    for (const [images, queEs] of [
+      [[], 'vacía'], [['/img/21.jpeg', '/img/21.jpeg'], 'repetida'], ['/img/21.jpeg', 'texto en vez de lista'], [[7], 'número'],
+      [['https://sitio-ajeno.com/a.jpg'], 'link ajeno'], [['/img/a.svg'], 'svg'], [['/api/fotos/' + 'a'.repeat(32) + '.jpg'], 'subida que no existe'],
+    ]) assert.equal((await a('POST', '/admin/experiencias', { ...ok, images })).status, 400, queEs);
+  });
+});
+
+test('una tarjeta guardada con una sola "image" (de antes) se lee como una lista de una foto', async () => {
+  const { dir } = nuevo();
+  fs.writeFileSync(path.join(dir, 'contenido.json'), JSON.stringify({ experiencias: [{ id: 'vieja', title: 'Vieja', text: 'Antes tenía una foto.', image: '/img/21.jpeg' }] }));
+  const [e] = (await crearContenidoStore({ dir }).leer()).experiencias;
+  assert.deepEqual(e.images, ['/img/21.jpeg']);
+  assert.equal(e.image, '/img/21.jpeg');
+  for (const s of (await nuevo().contenido.leer()).experiencias) assert.deepEqual(s.images, [s.image]);            // las de partida también
+});
+
+test('un panel que todavía manda una sola "image" no pisa las otras fotos de la tarjeta', async () => {
+  const { contenido } = nuevo();
+  const [f1, f2, f3, f4] = estaticas(4);
+  const { id } = await contenido.crearExperiencia({ title: 'Con varias', images: [f1, f2, f3] });
+  let e = await contenido.actualizarExperiencia(id, { title: 'Con varias (editada)', text: '', image: f1 });       // misma portada: no cambia nada más
+  assert.deepEqual(e.images, [f1, f2, f3]);
+  e = await contenido.actualizarExperiencia(id, { title: 'Con varias (editada)', text: '', image: f4 });           // otra portada: reemplaza solo la portada
+  assert.deepEqual(e.images, [f4, f2, f3]);
+  e = await contenido.actualizarExperiencia(id, { title: 'Con varias (editada)', text: '', image: f3 });           // una que ya estaba: pasa a portada sin repetirse
+  assert.deepEqual(e.images, [f3, f2]);
+  e = await contenido.actualizarExperiencia(id, { title: 'Con varias (editada)', text: '', image: f4, images: [f1, f2] });   // con "images", "image" se ignora
+  assert.deepEqual(e.images, [f1, f2]);
+});
+
+test('al sacar fotos de una tarjeta se borran del disco las subidas que ya nadie usa', async () => {
+  const { app, dir } = nuevo();
+  await servir(app, async base => {
+    const a = api(base, await entrar(base));
+    const [u1, u2, u3] = [await subir(a, JPG), await subir(a, PNG), await subir(a, WEBP)];
+    const { id } = await (await a('POST', '/admin/experiencias', { title: 'Varias', images: [u1, u2, u3] })).json();
+    const hay = u => fs.existsSync(path.join(dir, 'fotos', path.basename(u)));
+    assert.equal((await a('PUT', `/admin/experiencias/${id}`, { title: 'Varias', text: '', images: [u3, u1] })).status, 200);
+    assert.deepEqual([hay(u1), hay(u2), hay(u3)], [true, false, true]);                  // la del medio ya no está en la tarjeta
+    await a('DELETE', `/admin/experiencias/${id}`);
+    assert.deepEqual([hay(u1), hay(u2), hay(u3)], [false, false, false]);                // y al borrar la tarjeta se van todas
+  });
+});
+
+test('el encuadre depende de la portada: se conserva si sigue siendo la misma y se pierde si cambia', async () => {
+  const { contenido } = nuevo();
+  const tragos = SEMILLA.EXPERIENCIAS.find(e => e.id === 'tragos');
+  let e = await contenido.actualizarExperiencia('tragos', { title: 'Tragos', text: tragos.text, images: [tragos.image, '/img/21.jpeg'] });   // suma una foto detrás
+  assert.equal(e.pos, tragos.pos);
+  e = await contenido.actualizarExperiencia('tragos', { title: 'Tragos', text: tragos.text, images: ['/img/21.jpeg', tragos.image] });          // otra portada
+  assert.equal(e.pos, undefined);
+});

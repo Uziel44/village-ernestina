@@ -140,6 +140,7 @@
 .exp-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .6rem; background: var(--arena); }
 .exp-texto h2 { margin: 0 0 .25rem; font-size: 1.2rem; overflow-wrap: anywhere; }
 .exp-texto p { margin: 0; overflow-wrap: anywhere; }
+.exp-texto .exp-cuenta { margin-top: .3rem; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .exp-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .exp-orden { display: flex; gap: .3rem; }
 .exp-acciones .boton { min-height: 2.5rem; padding: .25rem .8rem; }
@@ -153,11 +154,15 @@
 .dialogo textarea { min-height: 6rem; resize: vertical; }
 .dialogo-cuenta { margin: .25rem 0 0; font-size: .9rem; text-align: right; }
 .dialogo-foto { margin-top: .9rem; }
-.dialogo-vista { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; margin-bottom: .6rem; overflow: hidden; border-radius: .7rem; background: var(--arena); }
-.dialogo-vista img { width: 100%; height: 100%; object-fit: cover; }
-.dialogo-foto-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.dialogo-elegir { cursor: pointer; display: inline-flex; align-items: center; }
-.dialogo-ayuda { margin: 0; font-size: .9rem; flex: 1 1 12rem; }
+.dialogo-fotos-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .6rem; }
+.dialogo-fotos-titulo { margin: 0; font-weight: 600; }
+.dialogo-elegir { display: inline-flex; align-items: center; cursor: pointer; }
+.dialogo-elegir:disabled { opacity: .5; cursor: not-allowed; }
+.dialogo-fotos { margin-bottom: .75rem; }
+.dialogo-fotos[hidden] { display: none; }
+.dialogo-vacio { display: flex; align-items: center; justify-content: center; min-height: 6rem; margin: 0 0 .75rem; padding: 1rem; text-align: center; border-radius: .7rem; background: var(--arena); }
+.dialogo-vacio[hidden] { display: none; }
+.dialogo-ayuda { margin: 0; font-size: .9rem; }
 .dialogo-botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
 
 @media (max-width: 699px) {
@@ -169,6 +174,9 @@
 @media (max-width: 479px) {
   .pestana { padding: 0 .7rem; font-size: .95rem; }
   .pestanas { gap: .1rem; }
+  /* Miniaturas chicas del cuadro de tarjetas: «Hacer portada» queda solo con la estrella (el texto sigue para lectores de pantalla) */
+  .dialogo-fotos .boton-icono-perfil { padding: 0; }
+  .dialogo-fotos .boton-icono-perfil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Botones con ícono sobre cada foto */
@@ -194,7 +202,7 @@
 .panel .boton-icono { background-color: rgb(251 248 242 / .92); color: var(--oliva-hondo, #1b2340); box-shadow: 0 1px 4px rgb(20 24 40 / .25); backdrop-filter: blur(4px); }
 .panel .boton-icono:hover:not(:disabled) { background-color: #fff; }
 .panel .boton-icono-quitar:hover:not(:disabled) { background-color: #8a2f0f; color: #fff; }
-.panel .boton-icono-perfil:hover { background-color: var(--oliva); color: #fff; }
+.panel .boton-icono-perfil:hover:not(:disabled) { background-color: var(--oliva); color: #fff; }
 .aloj-fotos .aloj-chip { left: .35rem; background: var(--oliva); color: #fff; padding: .3rem .7rem; }
 .aloj-fotos li { box-shadow: 0 1px 3px rgb(20 24 40 / .12); }
 .aloj-fotos .es-perfil { outline: 3px solid var(--oliva); outline-offset: -3px; }
