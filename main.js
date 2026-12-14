@@ -183,7 +183,8 @@ function foto(archivo, alt, posicion) {
     },
     { once: true }
   );
-  img.src = archivo.startsWith("/") ? archivo : `img/${archivo}`; // "/..." es una foto del servidor (la subió el panel)
+  // Las fotos fijas de la web tienen su copia liviana .webp al lado; el .jpg queda para lo ya guardado desde el panel.
+  img.src = (archivo.startsWith("/") ? archivo : `img/${archivo}`).replace(/^(\/?img\/.*)\.jpe?g$/, "$1.webp"); // "/..." es una foto del servidor (la subió el panel)
   return img;
 }
 

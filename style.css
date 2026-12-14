@@ -254,7 +254,7 @@ input[type="date"] { cursor: pointer; }
 .mision { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 /* Foto de la pileta de fondo con un velo oscuro. Arriba arranca con el mismo azul con el que
    termina la portada, así el corte entre las dos no se nota. */
-.mision { background: linear-gradient(var(--crepusculo), rgb(34 43 71 / .9) 12%, rgb(34 43 71 / .72) 45%), url("img/21.jpeg") center / cover no-repeat; color: var(--papel); }
+.mision { background: linear-gradient(var(--crepusculo), rgb(34 43 71 / .9) 12%, rgb(34 43 71 / .72) 45%), url("img/21.webp") center / cover no-repeat; color: var(--papel); }
 .mision.seccion h2 { color: var(--papel); }.mision h2 { margin-bottom: 1.25rem; font-style: italic; color: var(--oliva); }
 .mision .boton { margin-top: .75rem; }
 .mision-fotos { display: grid; grid-template-columns: repeat(6, 1fr); }

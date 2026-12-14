@@ -346,3 +346,12 @@ test('el encuadre depende de la portada: se conserva si sigue siendo la misma y 
   e = await contenido.actualizarExperiencia('tragos', { title: 'Tragos', text: tragos.text, images: ['/img/21.jpeg', tragos.image] });          // otra portada
   assert.equal(e.pos, undefined);
 });
+
+test('cada foto fija de la web tiene su copia .webp (main.js pide esa)', () => {
+  const img = path.join(__dirname, '..', '..', 'img');
+  for (const carpeta of ['', 'alojamientos', 'video']) {
+    for (const f of fs.readdirSync(path.join(img, carpeta)).filter(f => /\.jpe?g$/.test(f))) {
+      assert.ok(fs.existsSync(path.join(img, carpeta, f.replace(/\.jpe?g$/, '.webp'))), `falta el .webp de ${carpeta}/${f}`);
+    }
+  }
+});
