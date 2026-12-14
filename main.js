@@ -23,6 +23,7 @@ const TEMPORADAS = [
 const ALOJAMIENTOS = [
   {
     nombre: "Departamento de 2 dormitorios",
+    titulo: "Departamento de 2 dormitorios para 3",
     rasgos: [["users", "3", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "1", "baño"], ["utensils", "Cocina", ""]],
     capacidad: 3,
     dormitorios: 2,
@@ -46,6 +47,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Dúplex con parrilla",
+    titulo: "Dúplex con parrilla para 5",
     rasgos: [["users", "5", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "2", "baños"], ["utensils", "Cocina", ""], ["balcony", "Balcón", ""], ["grill", "Parrilla", ""]],
     capacidad: 5,
     dormitorios: 2,
@@ -90,6 +92,7 @@ const ALOJAMIENTOS = [
   },
   {
     nombre: "Villa privada",
+    titulo: "Villa privada para 7",
     rasgos: [["users", "7", "huéspedes"], ["rooms", "2", "dormitorios"], ["bath", "3", "baños"], ["utensils", "Cocina", ""], ["pool", "Pileta", ""], ["grill", "Parrilla", ""], ["car", "2", "autos"]],
     capacidad: 7,
     dormitorios: 2,
@@ -324,7 +327,7 @@ function pintarAlojamientos() {
       "article",
       { className: "tarjeta" },
       portada,
-      crear("div", { className: "capsula" }, crear("h3", { textContent: a.nombre })),
+      crear("div", { className: "capsula" }, crear("h3", { textContent: a.titulo ?? a.nombre })),
       crear("p", { className: "tarjeta-precio" }, "Desde ", crear("strong", { textContent: pesos.format(desdeCuanto(a)) }), " por noche"),
       crear("ul", { className: "rasgos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: texto }), ...(lectura ? [crear("span", { className: "solo-lectores", textContent: ` ${lectura}` })] : [])))),
       crear("p", { className: "tarjeta-disp", hidden: true }),
@@ -1190,7 +1193,7 @@ function activarFicha() {
 
     // Cada palabra y cada fila llevan su turno (--i) para entrar escalonadas.
     const turno = (nodo, i) => (nodo.style.setProperty("--i", i), nodo);
-    titulo.replaceChildren(...a.nombre.split(" ").flatMap((palabra, i) => [i ? " " : "", turno(crear("span", { textContent: palabra }), i)]));
+    titulo.replaceChildren(...(a.titulo ?? a.nombre).split(" ").flatMap((palabra, i) => [i ? " " : "", turno(crear("span", { textContent: palabra }), i)]));
     disponibilidad.cerrar(true);
     const consultar = crear("button", { type: "button", className: "boton boton-ambar", textContent: "Ver disponibilidad" });
     consultar.setAttribute("aria-expanded", "false");
