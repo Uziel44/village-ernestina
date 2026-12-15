@@ -389,6 +389,45 @@ function pintarExperiencias() {
   );
 }
 
+// Tiras de fotos del bloque de servicios a pedido: salen de las experiencias del panel, así que si cambian allá, cambian acá.
+// Tocar una abre el visor con esas mismas fotos.
+function pintarTira(lista, laminas, total) {
+  if (!lista || !laminas.length) return;
+  const visibles = laminas.slice(0, 4), sobran = (total ?? laminas.length) - visibles.length;
+  lista.replaceChildren(...visibles.map((l, k) => {
+    const abrir = crear("button", { type: "button" }, foto(l.foto, "", l.posicion));
+    abrir.setAttribute("aria-label", `Ver foto ${k + 1} de ${laminas.length}: ${l.titulo}`);
+    abrir.addEventListener("click", () => abrirVisor(laminas, k));
+    const item = crear("li", {}, abrir);
+    if (sobran > 0 && k === visibles.length - 1) {
+      const mas = crear("span", { className: "extra-fotos-mas", textContent: `+${sobran}` });
+      mas.setAttribute("aria-hidden", "true");
+      item.append(mas);
+    }
+    return item;
+  }));
+  lista.hidden = false;
+}
+
+// Fotos de las experiencias que coinciden con los patrones, una de cada una por vuelta (así se mezclan), hasta "max".
+function fotosDeExperiencias(patrones, max) {
+  const filas = patrones.map((p) => EXPERIENCIAS.find((e) => p.test(e.titulo))).filter(Boolean)
+    .map((e) => (e.fotos?.length ? e.fotos : [e.foto]).map((f, k, todas) => ({ titulo: e.titulo, texto: e.texto, foto: f, posicion: k ? undefined : e.posicion, alt: todas.length > 1 ? `${e.titulo}, foto ${k + 1} de ${todas.length}` : e.titulo })));
+  const laminas = [];
+  for (let vuelta = 0; laminas.length < max && filas.some((f) => f[vuelta]); vuelta++) {
+    for (const f of filas) if (f[vuelta] && laminas.length < max) laminas.push(f[vuelta]);
+  }
+  return laminas;
+}
+
+function pintarFotosServicios() {
+  // «Masajes»: todas las fotos de esa experiencia («Hidromasaje» no cuenta: se busca la palabra entera)
+  const masajes = fotosDeExperiencias([/\bmasajes?\b/i], 20);
+  pintarTira($("[data-fotos-masajes]"), masajes);
+  // «Grupos y celebraciones»: algunas del quincho, del pádel y de la pileta
+  pintarTira($("[data-fotos-grupos]"), fotosDeExperiencias([/\bquincho\b/i, /p[aá]del/i, /\bpileta\b/i], 4));
+}
+
 // Carrusel con el reproductor oficial de Instagram: los videos no se copian al sitio.
 function pintarReels() {
   const pista = $("#lista-reels");
@@ -1784,13 +1823,84 @@ async function cargarContenido() {
   }
 }
 
+/* Reseñas de Google: la cinta avanza sola. Se frena al pasar el mouse, al tocarla, al enfocarla con el teclado
+   y con el botón «Pausar». Si la persona pidió menos movimiento, queda quieta y se recorre a mano. */
+function activarResenas() {
+  const cinta = $("[data-resenas]");
+  const pista = cinta && $(".resenas-pista", cinta);
+  const boton = $("[data-resenas-pausa]");
+  if (!cinta || !pista) return;
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  if (quieto.matches) return;
+
+  // Se duplican las tarjetas para que el recorrido no tenga corte; las copias no las lee el lector de pantalla.
+  const originales = [...pista.children];
+  originales.forEach((li) => {
+    const copia = li.cloneNode(true);
+    copia.setAttribute("aria-hidden", "true");
+    copia.inert = true;
+    pista.append(copia);
+  });
+  cinta.classList.add("corriendo");
+  boton.hidden = false;
+
+  const VELOCIDAD = 38; // píxeles por segundo
+  let periodo = 0;
+  let pos = cinta.scrollLeft;
+  let ultimo = 0;
+  let porPersona = false;
+  let encima = false;
+  let hasta = 0;
+  let visible = false;
+
+  const medir = () => { periodo = pista.children[originales.length].offsetLeft - pista.children[0].offsetLeft; };
+  const retener = (ms) => { hasta = performance.now() + ms; };
+  const corre = (ahora) => visible && !porPersona && !encima && ahora > hasta && !document.hidden && !quieto.matches;
+
+  function paso(ahora) {
+    const dt = Math.min(ahora - ultimo, 64) / 1000;
+    ultimo = ahora;
+    if (periodo && corre(ahora)) {
+      pos += VELOCIDAD * dt;
+      if (pos >= periodo) pos -= periodo;
+      cinta.scrollLeft = pos;
+    } else {
+      pos = cinta.scrollLeft;
+    }
+    requestAnimationFrame(paso);
+  }
+
+  // Si la persona la arrastra o la recorre con el teclado, vuelve al principio al pasar la mitad.
+  cinta.addEventListener("scroll", () => { if (periodo && cinta.scrollLeft >= periodo) cinta.scrollLeft -= periodo; }, { passive: true });
+  cinta.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") encima = true; });
+  cinta.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") encima = false; });
+  cinta.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") retener(1e9); });
+  ["pointerup", "pointercancel"].forEach((tipo) => cinta.addEventListener(tipo, (e) => { if (e.pointerType !== "mouse") retener(3000); }));
+  cinta.addEventListener("wheel", () => retener(2500), { passive: true });
+  cinta.addEventListener("focusin", () => { encima = true; });
+  cinta.addEventListener("focusout", () => { encima = false; });
+
+  boton.addEventListener("click", () => {
+    porPersona = !porPersona;
+    boton.setAttribute("aria-pressed", String(porPersona));
+    boton.textContent = porPersona ? "Reanudar" : "Pausar";
+  });
+
+  new IntersectionObserver(([entrada]) => { visible = entrada.isIntersecting; }).observe(cinta);
+  addEventListener("resize", medir);
+  medir();
+  requestAnimationFrame(paso);
+}
+
 async function iniciar() {
   await cargarContenido();
   actualizarTextosDeTarifas();
   pintarAlojamientos();
   pintarExperiencias();
+  pintarFotosServicios();
   pintarReels();
   activarPortada();
+  activarResenas();
   activarTrazos();
   activarReservas();
   activarFicha();
