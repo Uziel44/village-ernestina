@@ -61,17 +61,16 @@
         </div>
       </div>
 
-    <!-- Métricas (panel.js las arma) -->
-    <div class="tablero" id="vista-metricas" role="tabpanel" aria-labelledby="pest-metricas" data-tablero>
+    <!-- Métricas (panel.js las arma): arriba el resumen en una pantalla y debajo el detalle -->
+    <div class="tablero tablero-resumen" id="vista-metricas" role="tabpanel" aria-labelledby="pest-metricas" data-tablero>
+      <h1 class="solo-lectores">Cómo se usa la web</h1>
       <div class="tablero-cabeza">
-        <div>
-          <h1>Cómo se usa la web</h1>
-          <p data-subtitulo>Últimos 30 días</p>
-        </div>
+        <div><p class="insight" data-insight></p><span class="tablero-estado" data-subtitulo>Últimos 30 días</span></div>
         <div class="tablero-acciones">
-          <button class="boton boton-linea" type="button" data-actualizar>Actualizar</button>
-          <button class="boton boton-oliva" type="button" data-exportar>Descargar Excel</button>
           <label class="tablero-excluir"><input type="checkbox" data-excluir> No contar mis visitas en este navegador</label>
+          <button class="boton boton-linea" type="button" data-actualizar>Actualizar</button>
+          <button class="boton boton-linea" type="button" data-exportar>Descargar Excel</button>
+          <a class="boton boton-oliva" href="#metricas-detalle">Ver el detalle</a>
         </div>
       </div>
       <p class="aviso-panel" role="status" data-estado></p>
@@ -169,7 +168,7 @@
     <noscript><p class="tablero">Para ver el panel hace falta activar JavaScript en el navegador.</p></noscript>
   </main>
 
-  <script src="panel.js"></script>
+  <script src="panel.js?v=20261215"></script>
   <!-- El ?v= obliga al navegador a bajar el script otra vez (el servidor no revisa estos tres archivos): subir el número al cambiarlos -->
   <script src="panel-contenido.js?v=20261212"></script>
   <script src="panel-precios.js?v=20261212"></script>

@@ -152,11 +152,25 @@ function resumir(eventos, ahora = Date.now()) {
     horas.get(h).add(e.v);
   }
 
-  // Últimos 14 días, uno por fila aunque no haya visitas
+  // Los 30 días de antes: sirven para decir si subió o bajó
+  const desdeAnt = desde - 30 * DIA_MS;
+  const previo = eventos.filter(e => e.t >= desdeAnt && e.t < desde);
+  const deP = tipo => previo.filter(e => e.tipo === tipo);
+  const personasP = personasDe(deP('visita'));
+  const anterior = {
+    personas: personasP.size,
+    nuevas: [...personasP].filter(v => primera.get(v) >= desdeAnt).length,
+    vieron: personasDe(deP('vio_alojamientos')).size,
+    calendarios: personasDe(deP('disponibilidad')).size,
+    consultas: deP('whatsapp').length,
+    consultaron: personasDe(deP('whatsapp')).size,
+  };
+
+  // Últimos 30 días, uno por fila aunque no haya visitas
   const grupos = new Map();
   for (const e of reciente) { const d = diaDe(e.t); if (!grupos.has(d)) grupos.set(d, []); grupos.get(d).push(e); }
   const diarias = [];
-  for (let i = 13; i >= 0; i--) {
+  for (let i = 29; i >= 0; i--) {
     const dia = diaDe(ahora - i * DIA_MS);
     const delDia = grupos.get(dia) || [];
     const vis = delDia.filter(e => e.tipo === 'visita');
@@ -165,6 +179,8 @@ function resumir(eventos, ahora = Date.now()) {
       dia, visitas: vis.length, personas: quienes.size,
       nuevas: [...quienes].filter(v => diaDe(primera.get(v)) === dia).length,
       consultas: delDia.filter(e => e.tipo === 'whatsapp').length,
+      vieron: personasDe(delDia.filter(e => e.tipo === 'vio_alojamientos')).size,
+      calendarios: personasDe(delDia.filter(e => e.tipo === 'disponibilidad')).size,
     });
   }
 
@@ -174,7 +190,10 @@ function resumir(eventos, ahora = Date.now()) {
     pico: Math.max(0, ...[...horas.values()].map(s => s.size)),
     tiempo: tiempoDe(reciente),
     vieronAlojamientos: personasDe(de('vio_alojamientos')).size,
+    calendarios: personasDe(de('disponibilidad')).size,
     consultas: de('whatsapp').length,
+    consultaron: personasDe(de('whatsapp')).size,
+    anterior,
     diarias,
     whatsapp: ordenar(contar(de('whatsapp'), e => e.id), 'clics'),
     alojamientos: porAlojamiento(reciente),

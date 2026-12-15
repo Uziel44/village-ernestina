@@ -109,12 +109,33 @@ test('resumen: quiénes vieron los alojamientos, consultas por botón y detalle 
   assert.deepEqual(r.dispositivos, [{ id: 'd', visitas: 2 }, { id: 'm', visitas: 2 }]);
 });
 
-test('resumen: 14 días en hora de Córdoba, también los que no tuvieron visitas', () => {
+test('resumen: 30 días en hora de Córdoba, también los que no tuvieron visitas', () => {
   const { diarias } = resumir(MUESTRA, AHORA);
-  assert.equal(diarias.length, 14);
-  assert.deepEqual(diarias[13], { dia: '2027-01-15', visitas: 3, personas: 2, nuevas: 1, consultas: 1 });
-  assert.deepEqual(diarias[10], { dia: '2027-01-12', visitas: 1, personas: 1, nuevas: 1, consultas: 1 });
-  assert.deepEqual(diarias[0], { dia: '2027-01-02', visitas: 0, personas: 0, nuevas: 0, consultas: 0 });
+  assert.equal(diarias.length, 30);
+  assert.deepEqual(diarias[29], { dia: '2027-01-15', visitas: 3, personas: 2, nuevas: 1, consultas: 1, vieron: 1, calendarios: 1 });
+  assert.deepEqual(diarias[26], { dia: '2027-01-12', visitas: 1, personas: 1, nuevas: 1, consultas: 1, vieron: 0, calendarios: 0 });
+  assert.deepEqual(diarias[0], { dia: '2026-12-17', visitas: 0, personas: 0, nuevas: 0, consultas: 0, vieron: 0, calendarios: 0 });
+});
+
+test('resumen: personas que abrieron un calendario y personas que consultaron', () => {
+  const r = resumir(MUESTRA, AHORA);
+  assert.equal(r.calendarios, 1);      // Ana
+  assert.equal(r.consultaron, 2);      // Ana y Caro (Ana hizo un solo clic, Caro otro)
+});
+
+test('resumen: los 30 días anteriores sirven para comparar', () => {
+  assert.deepEqual(resumir(MUESTRA, AHORA).anterior, { personas: 1, nuevas: 1, vieron: 0, calendarios: 0, consultas: 0, consultaron: 0 });
+  const antes = [
+    ev(70 * DIA, 'visita', 'vieja', { s: 'v0' }),                               // ya conocía la web: vuelve, no es nueva
+    ev(35 * DIA, 'visita', 'vieja', { s: 'v1' }),
+    ev(35 * DIA, 'visita', 'dani', { s: 'd1' }),
+    ev(35 * DIA, 'vio_alojamientos', 'dani'),
+    ev(35 * DIA, 'disponibilidad', 'dani', { id: 'suite' }),
+    ev(35 * DIA, 'whatsapp', 'dani', { id: 'pie' }),
+    ev(35 * DIA, 'whatsapp', 'dani', { id: 'pie' }),
+  ];
+  assert.deepEqual(resumir(antes, AHORA).anterior, { personas: 2, nuevas: 1, vieron: 1, calendarios: 1, consultas: 2, consultaron: 1 });
+  assert.deepEqual(resumir([], AHORA).anterior, { personas: 0, nuevas: 0, vieron: 0, calendarios: 0, consultas: 0, consultaron: 0 });
 });
 
 /* ───────── Excel ───────── */
