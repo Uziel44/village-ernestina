@@ -227,10 +227,179 @@ document.addEventListener("click", (evento) => {
   abrirWhatsApp(enlace.dataset.whatsapp, desde);
 });
 
-// En los campos de fecha, un clic en cualquier parte abre el calendario, no solo en el ícono.
+/* ---------- Selector de fechas: un solo calendario para el check-in y el check-out ---------- */
+// Reemplaza al calendario del navegador en los campos «llegada» y «salida» (quedan de solo lectura, con su valor en ISO).
+// Se toca el día de llegada y, sin cerrarlo, el de salida. Cuando elige la salida se cierra solo.
+const CAMPO_FECHA = 'input[type="date"][name="llegada"], input[type="date"][name="salida"]';
+
+const selectorDeFechas = (() => {
+  const MESES_ADELANTE = 24;
+  const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
+  const nombreDia = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" });
+  let dialogo, rotulo, dias, ayuda, anterior, siguiente, borrar;
+  let form, ancla, paso, llegada, salida, mes, cierre;
+
+  const hoy = () => aISO(new Date());
+  const fecha = (iso) => new Date(`${iso}T12:00:00`);
+  const sumarMeses = (m, n) => {
+    const [anio, mm] = m.split("-").map(Number);
+    return aISO(new Date(anio, mm - 1 + n, 1)).slice(0, 7);
+  };
+
+  const escribir = (campo, valor) => {
+    if (campo.value === valor) return;
+    campo.value = valor;
+    campo.dispatchEvent(new Event("change", { bubbles: true })); // los otros formularios y el chat se enteran
+  };
+  const aplicar = () => {
+    escribir(form.elements.llegada, llegada);
+    escribir(form.elements.salida, salida);
+  };
+  const cerrar = () => {
+    clearTimeout(cierre);
+    if (dialogo?.open) dialogo.close();
+  };
+
+  // Bajo el campo; si abajo no entra (la barra fija está al pie), arriba. En pantallas angostas va centrado.
+  const posicionar = () => {
+    if (!dialogo.open) return;
+    dialogo.style.cssText = "";
+    if (innerWidth < 640 || !ancla?.isConnected) return;
+    const r = ancla.getBoundingClientRect();
+    const izquierda = Math.min(Math.max(8, r.left), innerWidth - dialogo.offsetWidth - 8);
+    const entraAbajo = r.bottom + 8 + dialogo.offsetHeight <= innerHeight - 8;
+    if (!entraAbajo && dialogo.offsetHeight + 16 > r.top) return; // tampoco entra arriba: queda centrado
+    Object.assign(dialogo.style, { inset: "auto", margin: "0", left: `${izquierda}px`, ...(entraAbajo ? { top: `${r.bottom + 8}px` } : { bottom: `${Math.max(8, innerHeight - r.top + 8)}px` }) });
+  };
+
+  const pintar = (foco) => {
+    const [anio, m] = mes.split("-").map(Number);
+    rotulo.textContent = nombreMes.format(new Date(anio, m - 1, 1));
+    anterior.disabled = mes <= hoy().slice(0, 7);
+    siguiente.disabled = mes >= sumarMeses(hoy().slice(0, 7), MESES_ADELANTE);
+    const huecos = (new Date(anio, m - 1, 1).getDay() + 6) % 7; // la semana arranca el lunes
+    const celdas = ["lu", "ma", "mi", "ju", "vi", "sá", "do"].map((d) => crear("span", { textContent: d }));
+    for (let i = 0; i < huecos; i++) celdas.push(crear("i"));
+    for (let dia = 1; dia <= new Date(anio, m, 0).getDate(); dia++) {
+      const iso = aISO(new Date(anio, m - 1, dia));
+      const celda = crear("button", { type: "button", textContent: dia });
+      celda.dataset.dia = iso;
+      const punta = iso === llegada || iso === salida;
+      const medio = salida && iso > llegada && iso < salida;
+      if (punta) celda.classList.add("punta");
+      if (medio) celda.classList.add("medio");
+      celda.setAttribute("aria-pressed", String(Boolean(punta || medio)));
+      celda.setAttribute("aria-label", `${nombreDia.format(fecha(iso))}${iso === llegada ? ", check-in" : iso === salida ? ", check-out" : ""}`);
+      celda.disabled = iso < hoy();
+      celdas.push(celda);
+    }
+    dias.replaceChildren(...celdas);
+    ayuda.textContent = !llegada ? "Tocá el día de check-in." : !salida ? `Check-in: ${aTexto(llegada)}. Ahora tocá el día de check-out.` : `Del ${aTexto(llegada)} al ${aTexto(salida)}.`;
+    borrar.hidden = !llegada;
+    if (foco) ($(`[data-dia="${foco}"]`, dias) ?? $("button:not(:disabled)", dias))?.focus({ preventScroll: true });
+    posicionar();
+  };
+
+  const elegir = (iso) => {
+    if (paso === "llegada" || iso <= llegada) {
+      // Una llegada nueva: la salida se elige de nuevo, sin cerrar el calendario.
+      llegada = iso;
+      salida = "";
+      paso = "salida";
+      aplicar();
+      return pintar(iso);
+    }
+    salida = iso;
+    aplicar();
+    pintar(iso);
+    clearTimeout(cierre);
+    cierre = setTimeout(cerrar, 260); // se alcanza a ver el rango marcado
+  };
+
+  const construir = () => {
+    if (dialogo) return;
+    const flecha = (etiqueta, trazo) => {
+      const b = crear("button", { type: "button" });
+      b.setAttribute("aria-label", etiqueta);
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${trazo}"/></svg>`;
+      return b;
+    };
+    anterior = flecha("Mes anterior", "M15 5l-7 7 7 7");
+    siguiente = flecha("Mes siguiente", "M9 5l7 7-7 7");
+    rotulo = crear("h4");
+    rotulo.setAttribute("aria-live", "polite");
+    dias = crear("div", { className: "calendario-dias" });
+    ayuda = crear("p", { className: "selector-ayuda", role: "status" });
+    borrar = crear("button", { type: "button", className: "guia-enlace", textContent: "Borrar fechas" });
+    const listo = crear("button", { type: "button", className: "boton boton-oliva", textContent: "Listo" });
+    dialogo = crear("dialog", { className: "selector-fechas" },
+      crear("div", { className: "calendario" },
+        crear("div", { className: "calendario-cabeza" }, anterior, rotulo, siguiente),
+        dias,
+        ayuda,
+        crear("div", { className: "selector-pie" }, borrar, listo)));
+    dialogo.setAttribute("aria-label", "Elegir fechas de check-in y check-out");
+    document.body.append(dialogo);
+
+    anterior.addEventListener("click", () => { mes = sumarMeses(mes, -1); pintar(); });
+    siguiente.addEventListener("click", () => { mes = sumarMeses(mes, 1); pintar(); });
+    dias.addEventListener("click", (e) => {
+      const iso = e.target.closest("button")?.dataset.dia;
+      if (iso) elegir(iso);
+    });
+    // Con el teclado: flechas de día en día y de semana en semana.
+    dias.addEventListener("keydown", (e) => {
+      const salto = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      const actual = e.target.closest("button")?.dataset.dia;
+      if (!salto || !actual) return;
+      e.preventDefault();
+      const nueva = aISO(new Date(fecha(actual).getTime() + salto * 864e5));
+      if (nueva < hoy() || nueva.slice(0, 7) > sumarMeses(hoy().slice(0, 7), MESES_ADELANTE)) return;
+      mes = nueva.slice(0, 7);
+      pintar(nueva);
+    });
+    borrar.addEventListener("click", () => {
+      llegada = salida = "";
+      paso = "llegada";
+      aplicar();
+      pintar($("button:not(:disabled)", dias)?.dataset.dia);
+    });
+    listo.addEventListener("click", cerrar);
+    dialogo.addEventListener("click", (e) => e.target === dialogo && cerrar()); // clic afuera
+    dialogo.addEventListener("close", () => { clearTimeout(cierre); ancla?.focus({ preventScroll: true }); });
+    addEventListener("resize", posicionar);
+    addEventListener("scroll", posicionar, { passive: true });
+  };
+
+  const abrir = (campo) => {
+    if (!campo.form) return;
+    construir();
+    clearTimeout(cierre);
+    form = campo.form;
+    ancla = campo;
+    llegada = form.elements.llegada.value;
+    salida = form.elements.salida.value;
+    paso = campo.name === "salida" && llegada ? "salida" : "llegada";
+    const base = (paso === "salida" ? salida || llegada : llegada) || hoy();
+    mes = (base < hoy() ? hoy() : base).slice(0, 7);
+    if (!dialogo.open) dialogo.showModal();
+    pintar(base >= hoy() && base.slice(0, 7) === mes ? base : mes === hoy().slice(0, 7) ? hoy() : `${mes}-01`);
+  };
+
+  return { abrir };
+})();
+
 document.addEventListener("click", (evento) => {
-  const campo = evento.target.closest('input[type="date"]');
-  try { campo?.showPicker?.(); } catch {} // si el navegador no lo permite, queda el campo de siempre
+  const campo = evento.target.closest(CAMPO_FECHA);
+  if (campo) selectorDeFechas.abrir(campo);
+});
+// Con el teclado se abre con Enter, espacio o flecha abajo.
+document.addEventListener("keydown", (evento) => {
+  if (!["Enter", " ", "ArrowDown"].includes(evento.key)) return;
+  const campo = evento.target.closest?.(CAMPO_FECHA);
+  if (!campo) return;
+  evento.preventDefault();
+  selectorDeFechas.abrir(campo);
 });
 
 /* ---------- Tarifas ---------- */
@@ -1365,12 +1534,12 @@ function activarBusqueda() {
       ...(t?.aviso ? [crear("small", { textContent: t.aviso })] : [])
     );
     disp.hidden = false;
-    extra.hidden = situacion === "chico";
+    // En las tarjetas ya no va el enlace a WhatsApp: solo «Ver días libres» cuando las fechas están ocupadas.
+    extra.hidden = situacion !== "ocupado";
     if (extra.hidden) return;
-    const consulta = situacion !== "ocupado";
-    extra.textContent = consulta ? "Consultar estas fechas" : "Ver días libres";
-    extra.className = `boton tarjeta-extra ${consulta ? "boton-ambar" : "boton-linea"}`;
-    extra.onclick = consulta ? () => abrirWhatsApp(mensajeDeConsulta(b, a), "guia", a.nombre) : () => mostrarDisponibilidad(a, b.llegada.slice(0, 7));
+    extra.textContent = "Ver días libres";
+    extra.className = "boton tarjeta-extra boton-linea";
+    extra.onclick = () => mostrarDisponibilidad(a, b.llegada.slice(0, 7));
   };
 
   // Primero los que tienen lugar, después los que hay que confirmar, los ocupados y los que no alcanzan.
@@ -1494,10 +1663,12 @@ function activarBusqueda() {
 // Botón de WhatsApp siempre a la vista. Abre una conversación guiada (personas, fechas, alojamiento y precio)
 // y recién al final manda todo por WhatsApp. Usa los mismos precios y días libres que la guía y el calendario.
 function activarChat() {
+  const MENSAJE_MAX = 100; // largo máximo del mensaje para el hotel
   const hoy = aISO(new Date());
   const NS = "http://www.w3.org/2000/svg";
-  // alojamiento: undefined sin responder, null «todavía no sé». sinLugar: el que tocó sin lugar en sus fechas (se le muestran los días libres y otras opciones).
-  const nuevo = () => ({ paso: 0, adultos: 2, ninos: 0, llegada: "", salida: "", alojamiento: undefined, sinLugar: null });
+  // alojamiento: undefined sin responder, null «todavía no sé». noSe: tocó «Todavía no sé cuál» (se le abre un mensaje para el hotel).
+  // sinLugar: el que tocó sin lugar en sus fechas (se le muestran los días libres y otras opciones).
+  const nuevo = () => ({ paso: 0, adultos: 2, ninos: 0, llegada: "", salida: "", alojamiento: undefined, noSe: false, sinLugar: null });
   let r = nuevo();
   let empezada = false;
 
@@ -1545,7 +1716,7 @@ function activarChat() {
   // Precio de un alojamiento para lo que se contestó: con fechas, el de esas noches; sin fechas, el «desde».
   const precio = (a) => {
     if (!r.llegada) return { valor: `Desde ${pesos.format(desdeCuanto(a))} por noche`, detalle: "", aviso: "" };
-    return textosEstadia(a, r.llegada, r.salida) ?? { valor: "Precio a consultar", detalle: "", aviso: "" };
+    return textosEstadia(a, r.llegada, r.salida) ?? { valor: "Precio a definir", detalle: "Todavía no publicamos el valor de esas fechas.", aviso: "" };
   };
   const disponibilidad = (a) => {
     const libre = estaLibre(a, r.llegada, r.salida);
@@ -1581,8 +1752,8 @@ function activarChat() {
   };
 
   const controlesFechas = () => {
-    const llegada = crear("input", { type: "date", name: "llegada", value: r.llegada, min: hoy });
-    const salida = crear("input", { type: "date", name: "salida", value: r.salida, min: diaSiguiente(r.llegada || hoy) });
+    const llegada = crear("input", { type: "date", name: "llegada", value: r.llegada, min: hoy, readOnly: true });
+    const salida = crear("input", { type: "date", name: "salida", value: r.salida, min: diaSiguiente(r.llegada || hoy), readOnly: true });
     const error = crear("p", { className: "reserva-error" });
     error.setAttribute("role", "alert");
     const sin = boton("guia-enlace", "", "Todavía no tengo fechas");
@@ -1620,7 +1791,7 @@ function activarChat() {
       ...(disponibilidad(a) ? [crear("span", { className: "chat-opcion-estado", textContent: disponibilidad(a) })] : []),
       ...(sinLugar ? [crear("span", { className: "chat-opcion-pista", textContent: "Tocá para ver sus días libres" })] : []));
     // Sin lugar en sus fechas no se elige: se le muestran los días libres de ese alojamiento y otras opciones.
-    b.addEventListener("click", () => (sinLugar ? ((r.sinLugar = a), dibujar()) : avanzar({ alojamiento: a })));
+    b.addEventListener("click", () => (sinLugar ? ((r.sinLugar = a), dibujar()) : avanzar({ alojamiento: a, noSe: false })));
     return b;
   };
 
@@ -1656,10 +1827,14 @@ function activarChat() {
       otrasFechas.addEventListener("click", () => { r.paso = 1; r.sinLugar = null; dibujar(); });
       otras.append(otrasFechas);
     }
-    const noSe = boton("guia-enlace", "");
-    noSe.textContent = lista.length ? "Todavía no sé cuál" : "Consultar igual";
-    noSe.addEventListener("click", () => avanzar({ alojamiento: null }));
-    otras.append(noSe);
+    // «Todavía no sé cuál» solo si ya dio fechas (se anota para esas fechas). Sin fechas tiene que elegir uno;
+    // si no hay ninguno para tantas personas, queda «Consultar igual».
+    if (r.llegada || !lista.length) {
+      const noSe = boton("guia-enlace", "");
+      noSe.textContent = lista.length ? "Todavía no sé cuál" : "Consultar igual";
+      noSe.addEventListener("click", () => avanzar({ alojamiento: null, noSe: lista.length > 0 }));
+      otras.append(noSe);
+    }
     return crear("div", { className: "chat-opciones" }, ...lista.map(tarjeta), otras);
   };
 
@@ -1668,9 +1843,23 @@ function activarChat() {
     const p = a ? precio(a) : null;
     const fila = (titulo, ...valor) => crear("div", {}, crear("dt", { textContent: titulo }), crear("dd", {}, ...valor));
     const linea = (texto) => crear("span", { textContent: texto });
+    // Un campo para escribirle al hotel, ya con el pedido de quedar en la lista de interesados (se puede cambiar):
+    // si todavía no sabe cuál alojamiento, o si esas fechas no tienen precio publicado.
+    const sinPrecio = Boolean(a && r.llegada && !textosEstadia(a, r.llegada, r.salida));
+    // El pedido no pasa de 100 caracteres: si con las fechas escritas en palabras se pasa, usa día/mes.
+    const armarPedido = (fechas) => (r.noSe ? `No me decido. ¿Me ponen en la lista de interesados${fechas ? ` ${fechas}` : ""}?` : sinPrecio ? `Me interesa ${fechas}. ¿Me suman a la lista de interesados y me avisan el valor?` : "");
+    const enPalabras = r.llegada ? rangoDeFechas(r.llegada, r.salida).toLowerCase() : "";
+    let pedido = armarPedido(enPalabras);
+    if (pedido.length > MENSAJE_MAX) pedido = armarPedido(`del ${aTexto(r.llegada).slice(0, 5)} al ${aTexto(r.salida).slice(0, 5)}`);
+    const nota = pedido ? crear("textarea", { name: "mensaje", rows: 3, maxLength: MENSAJE_MAX, value: pedido }) : null;
     const enviar = crear("button", { type: "button", className: "boton boton-ambar chat-enviar" }, icono("whatsapp"), "Seguir por WhatsApp");
+    // Sin fechas no se manda nada: se avisa en rojo que antes tiene que elegir una.
+    const sinFecha = crear("p", { className: "chat-error" });
+    sinFecha.setAttribute("role", "alert");
     enviar.addEventListener("click", () => {
-      const texto = mensaje();
+      if (!r.llegada) return (sinFecha.textContent = "Antes tenés que seleccionar una fecha.");
+      const escrito = nota?.value.trim();
+      const texto = escrito ? `${mensaje()}\nMensaje: ${escrito}` : mensaje();
       dialogo.close(); // si no, el aviso de «copiamos tu consulta» queda tapado
       abrirWhatsApp(texto, "chat", a?.nombre);
     });
@@ -1684,7 +1873,9 @@ function activarChat() {
         fila("Alojamiento", linea(a ? a.nombre : "A definir con ustedes"), ...(a && disponibilidad(a) ? [linea(disponibilidad(a))] : [])),
         ...(p ? [fila("Precio", crear("strong", { textContent: p.valor }), ...(p.detalle ? [linea(p.detalle)] : []))] : [])),
       ...(p?.aviso ? [crear("p", { className: "chat-aviso", textContent: p.aviso })] : []),
+      ...(nota ? [crear("label", { className: "chat-mensaje" }, "Tu mensaje para el hotel", nota, crear("small", { textContent: `Podés cambiarlo, hasta ${MENSAJE_MAX} caracteres. Va junto con tu consulta.` }))] : []),
       crear("p", { className: "chat-nota", textContent: "El precio y la reserva se confirman por WhatsApp." }),
+      sinFecha,
       enviar,
       reiniciar);
   };

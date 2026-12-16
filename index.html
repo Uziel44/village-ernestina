@@ -79,8 +79,8 @@
         <p class="portada-consulta">¿Todavía no tenés fechas? <a data-whatsapp="¡Hola! Quería hacer una consulta." href="#consulta">Escribinos por WhatsApp</a></p>
       </div>
       <form class="reserva reserva-portada" data-reserva data-buscar>
-        <label>Check-in<input type="date" name="llegada" required></label>
-        <label>Check-out<input type="date" name="salida" required></label>
+        <label>Check-in<input type="date" name="llegada" required readonly></label>
+        <label>Check-out<input type="date" name="salida" required readonly></label>
         <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
         <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
         <button class="boton boton-ambar" type="submit">Ver disponibilidad</button>
@@ -218,7 +218,6 @@
           <div class="extra">
             <svg class="ico extra-ico" aria-hidden="true"><use href="#i-heart"/></svg>
             <h3>Masajes y profesor de pádel</h3>
-            <p>Tienen costo aparte. Consultanos por WhatsApp.</p>
             <!-- Las fotos son las de la experiencia «Masajes» del panel: las pone main.js -->
             <ul class="extra-fotos" data-fotos-masajes hidden></ul>
             <a class="boton boton-ambar" href="#consulta" data-whatsapp="¡Hola! Quería consultar por los masajes y el profesor de pádel.">Consultar por WhatsApp</a>
@@ -477,8 +476,8 @@
       </div>
       <form class="reserva reserva-completa" data-reserva>
         <label class="ancho">Nombre<input type="text" name="nombre" autocomplete="name" maxlength="80"></label>
-        <label>Check-in<input type="date" name="llegada" required></label>
-        <label>Check-out<input type="date" name="salida" required></label>
+        <label>Check-in<input type="date" name="llegada" required readonly></label>
+        <label>Check-out<input type="date" name="salida" required readonly></label>
         <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
         <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
         <label class="ancho">Alojamiento<select name="alojamiento"><option value="">Todavía no sé</option></select></label>
@@ -571,8 +570,8 @@
   <!-- Barra de reserva fija -->
   <div class="barra" inert>
     <form class="reserva reserva-barra" data-reserva data-buscar>
-      <label>Check-in<input type="date" name="llegada" required></label>
-      <label>Check-out<input type="date" name="salida" required></label>
+      <label>Check-in<input type="date" name="llegada" required readonly></label>
+      <label>Check-out<input type="date" name="salida" required readonly></label>
       <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
       <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
       <button class="boton boton-ambar" type="submit">Ver disponibilidad</button>
