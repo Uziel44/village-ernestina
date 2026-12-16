@@ -337,6 +337,13 @@ input[type="date"] { cursor: pointer; }
 .busqueda-acciones { display: flex; flex-wrap: wrap; gap: 0 .5rem; margin: -.4rem -.75rem 0 0; } /* el padding del enlace no sangra el texto */
 .busqueda-estado { margin: .5rem 0 0; font-size: 1.1rem; font-weight: 600; }
 .busqueda[data-resultado="libre"] .busqueda-estado { color: #1d6b3f; }
+/* Aviso de pago, antes de «Consultar por WhatsApp». */
+.aviso-pago { margin: .9rem 0 0; padding: .7rem .95rem; max-width: 46rem; background: var(--papel); border-left: 4px solid var(--ambar); border-radius: 0 12px 12px 0; font-size: .98rem; line-height: 1.45; color: var(--oliva-hondo); }
+.aviso-pago strong { font-weight: 700; }
+.reserva-completa .aviso-pago { grid-column: 1 / -1; margin: 0; max-width: none; background: var(--crema); }
+.tarjeta-aviso { margin: .9rem 1.2rem 0; padding: .55rem .8rem; font-size: .85rem; line-height: 1.4; }
+.tarjeta-aviso[hidden] { display: none; }
+.ficha-cuerpo .aviso-pago { margin: 1rem 0 .9rem; font-size: .9rem; }   /* antes del botón «Ver disponibilidad» de la ficha */
 .busqueda[data-resultado="nada"] .busqueda-estado { color: #9c2f14; }
 .busqueda-alternativas { display: grid; gap: .75rem; margin-top: 1rem; }
 .busqueda-alternativas:empty { display: none; }
@@ -352,6 +359,11 @@ input[type="date"] { cursor: pointer; }
 .tarjeta-disp strong { font-weight: 700; color: var(--oliva-claro); }
 .tarjeta-disp small { margin-top: .2rem; font-size: .85rem; color: var(--oliva-claro); }
 .tarjeta[data-disp="libre"] .tarjeta-disp strong { color: #1d6b3f; }
+/* El total de la estadía, en grande (el precio por noche ya está arriba, en «Desde …»). */
+.tarjeta-disp .disp-total { display: block; margin-top: .3rem; font-size: 1.05rem; color: var(--oliva); }
+.tarjeta[data-disp] .tarjeta-disp .disp-total strong { font: 600 1.6rem/1.15 var(--display); color: var(--oliva); }
+/* «Consultar por WhatsApp» ocupa su fila, arriba de «Ver fotos y precios». */
+.tarjeta-extra.boton-ambar { order: -1; flex-basis: 100%; }
 .tarjeta[data-disp="ocupado"] .tarjeta-disp strong { color: #9c2f14; }
 .tarjeta[data-disp="libre"]:not(.elegida) { box-shadow: 0 0 0 2px #1d6b3f; }
 .tarjeta[data-disp="ocupado"] > .tarjeta-foto, .tarjeta[data-disp="chico"] > .tarjeta-foto { opacity: .5; }
@@ -465,11 +477,14 @@ input[type="date"] { cursor: pointer; }
 .calendario-guia li::before { content: ""; width: .9rem; height: .9rem; border-radius: 4px; }
 .calendario-guia .ocupado { text-decoration: line-through; color: #8d8877; }
 .calendario-guia .ocupado::before { display: none; }
+.disp-huespedes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; }   /* adultos y menores, lado a lado */
 .disp-resumen label { display: block; margin-bottom: .75rem; font-weight: 600; }
 .disp-resumen select { display: block; width: 100%; min-height: 2.75rem; margin-top: .25rem; padding: .4rem .6rem; font: 400 1rem var(--texto); color: inherit; background: var(--papel); border: 1px solid #bdb596; border-radius: 10px; }
 .disp-ayuda { font-weight: 600; }
 .disp-resultado p { margin: 0 0 .5rem; }
-.disp-resultado .guia-tarifa { font: 500 1.7rem/1.15 var(--display); color: var(--oliva); }
+.disp-resultado .guia-tarifa { margin-bottom: .2rem; font: 400 1.1rem/1.2 var(--texto); color: var(--oliva); }
+.disp-resultado .guia-tarifa strong { display: block; font: 600 2.1rem/1.15 var(--display); }   /* el total a pagar, en grande */
+.disp-resumen .aviso-pago { margin: .9rem 0; font-size: .92rem; }   /* antes de «Enviar por WhatsApp» */
 .disp-resultado .guia-libre { padding: .45rem .75rem; background: var(--arena); border-radius: 12px; }
 .disp .boton { width: 100%; }
 .disp-borrar { display: block; margin: .25rem auto 0; }
@@ -908,6 +923,9 @@ html:has(.visor[open], .chat[open]) { overflow: hidden; }
   .tarjeta-botones { padding: .8rem .6rem .7rem; }
   .tarjeta-disp { padding: .5rem .8rem 0; font-size: .8rem; }
   .tarjeta-disp small { font-size: .75rem; }
+  .tarjeta-disp .disp-total { font-size: .9rem; }
+  .tarjeta-aviso { margin: .6rem .6rem 0; padding: .4rem .5rem; font-size: .72rem; line-height: 1.3; border-left-width: 3px; border-radius: 0 8px 8px 0; }
+  .tarjeta[data-disp] .tarjeta-disp .disp-total strong { display: block; font-size: 1.35rem; }
   .busqueda { padding: .9rem 1rem 1.1rem; border-radius: 16px; }
   .busqueda-acciones { margin: .2rem 0 0 -.75rem; }
   .tarjeta .boton { padding-inline: .5rem; font-size: .9rem; line-height: 1.2; }

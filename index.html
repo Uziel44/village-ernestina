@@ -123,6 +123,7 @@
           </div>
         </div>
         <p class="busqueda-estado" role="status"></p>
+        <p class="aviso-pago" data-aviso-pago></p>
         <div class="busqueda-alternativas"></div>
       </div>
       <p class="filtro-resultado" role="status"></p>
@@ -171,8 +172,12 @@
                   </div>
                   <div class="disp-resumen">
                     <p class="disp-ayuda" role="status"></p>
-                    <label>Cantidad de huéspedes<select name="personas"></select></label>
+                    <div class="disp-huespedes">
+                      <label>Adultos<select name="adultos"></select></label>
+                      <label>Menores<select name="ninos"></select></label>
+                    </div>
                     <div class="disp-resultado" aria-live="polite"></div>
+                    <p class="aviso-pago" data-aviso-pago></p>
                     <button type="button" class="boton boton-ambar disp-enviar">Enviar por WhatsApp</button>
                     <button type="button" class="guia-enlace disp-borrar">Borrar fechas</button>
                   </div>
@@ -482,6 +487,7 @@
         <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
         <label class="ancho">Alojamiento<select name="alojamiento"><option value="">Todavía no sé</option></select></label>
         <label class="ancho">¿Algo más que quieras contarnos?<textarea name="comentario" rows="3" maxlength="500" placeholder="Por ejemplo, las edades de los menores"></textarea></label>
+        <p class="aviso-pago" data-aviso-pago></p>
         <button class="boton boton-ambar" type="submit">Consultar por WhatsApp</button>
         <p class="reserva-error" role="alert"></p>
       </form>

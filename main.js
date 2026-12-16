@@ -6,6 +6,8 @@ const CONTACTO = {
   // Mientras esté vacío se abre el enlace de la bio y el mensaje se copia.
   whatsapp: "5493541226905",
   enlaceBio: "https://wa.link/6v6lo1",
+  // Datos para la seña o el pago completo (se muestran en el aviso antes de «Consultar por WhatsApp»).
+  pago: { alias: "ernestina.vcp", titular: "Bruno Bohlmann" },
 };
 
 // Alojamientos, según los audios y fotos que mandó el complejo.
@@ -437,6 +439,9 @@ function textosEstadia(a, llegada, salida) {
   const e = calcularEstadia(a.tarifas, llegada, salida);
   if (!e) return null;
   return {
+    noches: e.noches,
+    total: pesos.format(e.total),
+    mixto: !e.porNoche, // las noches caen en temporadas con distinto precio
     valor: e.porNoche ? `${pesos.format(e.porNoche)} por noche` : `${pesos.format(e.total)} en total`,
     detalle: !e.porNoche ? `${e.noches} noches, con precios de distintas temporadas.` : e.noches > 1 ? `${e.noches} noches: ${pesos.format(e.total)}` : "",
     aviso: e.noches < e.minimo
@@ -451,7 +456,12 @@ function textosEstadia(a, llegada, salida) {
 function bloqueEstadia(a, llegada, salida) {
   const t = textosEstadia(a, llegada, salida);
   if (!t) return [crear("p", { textContent: "Para esas fechas todavía no hay precio publicado. Consultanos." })];
-  return [crear("p", { className: "guia-tarifa", textContent: t.valor }), ...(t.detalle ? [crear("p", { textContent: t.detalle })] : []), ...(t.aviso ? [crear("p", { textContent: t.aviso })] : [])];
+  return [
+    // El total a pagar va en grande; el precio por noche, debajo.
+    crear("p", { className: "guia-tarifa" }, `Total por ${nochesEnTexto(t.noches)}: `, crear("strong", { textContent: t.total })),
+    ...(t.mixto ? [crear("p", { textContent: "Con precios de distintas temporadas." })] : t.noches > 1 ? [crear("p", { textContent: t.valor })] : []),
+    ...(t.aviso ? [crear("p", { textContent: t.aviso })] : []),
+  ];
 }
 
 function tablaTarifas(a) {
@@ -501,6 +511,7 @@ function pintarAlojamientos() {
       crear("p", { className: "tarjeta-precio" }, "Desde ", crear("strong", { textContent: pesos.format(desdeCuanto(a)) }), " por noche"),
       crear("ul", { className: "rasgos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: texto }), ...(lectura ? [crear("span", { className: "solo-lectores", textContent: ` ${lectura}` })] : [])))),
       crear("p", { className: "tarjeta-disp", hidden: true }),
+      crear("p", { className: "aviso-pago tarjeta-aviso", hidden: true }, ...textoDePago()),
       crear("div", { className: "tarjeta-botones" }, ver, crear("button", { type: "button", className: "boton tarjeta-extra", hidden: true }))
     );
     TARJETAS.push(tarjeta);
@@ -852,19 +863,37 @@ const MENORES_TOPE = 7;
 const menoresEnTexto = (ninos) => (Number(ninos) >= MENORES_TOPE ? `${MENORES_TOPE} o más` : String(ninos));
 const huespedesEnTexto = (adultos, ninos) => `${adultos} ${adultos === 1 ? "adulto" : "adultos"}${ninos ? ` y ${menoresEnTexto(ninos)} ${ninos === 1 ? "menor" : "menores"}` : ""}`;
 
-// El mensaje de WhatsApp de una consulta. Sin fechas dice «a definir»; con un alojamiento suma el precio que se vio en la web.
+// El mensaje de WhatsApp de una consulta. Sin fechas dice «a definir»; con un alojamiento suma el precio que se vio en la web
+// y, si las fechas tienen tarifa publicada, el total de la estadía.
 function mensajeDeConsulta({ adultos, ninos, llegada, salida }, a) {
-  const p = !a ? null : llegada ? textosEstadia(a, llegada, salida) : { valor: `Desde ${pesos.format(desdeCuanto(a))} por noche`, detalle: "" };
+  const t = a && llegada ? textosEstadia(a, llegada, salida) : null;
   return [
     "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
     `Adultos: ${adultos}`,
     `Menores: ${menoresEnTexto(ninos)}`,
     ...(llegada ? [`Check-in: ${aTexto(llegada)}`, `Check-out: ${aTexto(salida)}`] : ["Fechas: a definir"]),
     a && `Me interesa: ${a.nombre}`,
-    p && `Precio que vi en la web: ${p.valor.replace(/^Desde/, "desde")}${p.detalle ? `, ${p.detalle.replace(/\.$/, "")}` : ""}`,
+    a && !llegada && `Precio que vi en la web: desde ${pesos.format(desdeCuanto(a))} por noche`,
+    t && !t.mixto && `Precio que vi en la web: ${t.valor}`,
+    t && `Total de la estadía (${nochesEnTexto(t.noches)}): ${t.total}`,
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+// Aviso de cómo se paga, antes de los botones que llevan a consultar (ficha del alojamiento, resultado de la búsqueda y formulario).
+function textoDePago() {
+  const { alias, titular } = CONTACTO.pago;
+  return [
+    crear("strong", { textContent: "Solo se acepta efectivo o transferencia." }),
+    " Para facilitar y agilizar tu reserva, podés hacer el pago completo o una seña al alias ",
+    crear("strong", { textContent: alias }),
+    `, a nombre de ${titular}.`,
+  ];
+}
+
+function activarAvisoPago() {
+  $$("[data-aviso-pago]").forEach((p) => p.replaceChildren(...textoDePago()));
 }
 
 function activarReservas() {
@@ -1181,7 +1210,8 @@ function activarDisponibilidad() {
   const dias = $(".calendario-dias", caja);
   const flechas = $$(".calendario-cabeza button", caja);
   const ayuda = $(".disp-ayuda", caja);
-  const personas = $("select", caja);
+  const adultos = $('[name="adultos"]', caja);
+  const menores = $('[name="ninos"]', caja);
   const resultado = $(".disp-resultado", caja);
   const borrar = $(".disp-borrar", caja);
   const trazo = $(".trazo", caja);
@@ -1299,18 +1329,17 @@ function activarDisponibilidad() {
       ayuda.textContent = llegada ? "Falta el día de salida." : "Primero elegí en el calendario el día de llegada y el de salida.";
       return;
     }
-    abrirWhatsApp(
-      [
-        "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
-        `Alojamiento: ${a.nombre}`,
-        `Check-in: ${aTexto(llegada)}`,
-        `Check-out: ${aTexto(salida)}`,
-        `Huéspedes: ${personas.value}`,
-      ].join("\n"),
-      "disponibilidad",
-      a.nombre
-    );
+    // El mismo mensaje que el resto de la web: huéspedes, fechas, alojamiento, precio y total de la estadía.
+    abrirWhatsApp(mensajeDeConsulta({ adultos: Number(adultos.value), ninos: Number(menores.value), llegada, salida }, a), "disponibilidad", a.nombre);
   });
+
+  // Los menores también ocupan lugar: pueden ser hasta lo que queda de la capacidad después de los adultos.
+  const cargarMenores = (elegidos) => {
+    const lugar = a.capacidad - Number(adultos.value);
+    menores.replaceChildren(...Array.from({ length: lugar + 1 }, (_, i) => crear("option", { textContent: i })));
+    menores.value = String(Math.min(elegidos, lugar));
+  };
+  adultos.addEventListener("change", () => cargarMenores(Number(menores.value)));
 
   const cerrar = (sinAnimar = false) => {
     if (!boton) return;
@@ -1334,8 +1363,9 @@ function activarDisponibilidad() {
     mes = a.libres.length ? Math.max(0, meses.indexOf(PUBLICADO.desde.slice(0, 7))) : 0;
     if (mesPedido && meses.includes(mesPedido)) mes = meses.indexOf(mesPedido);
     mesPedido = "";
-    personas.replaceChildren(...Array.from({ length: a.capacidad }, (_, i) => crear("option", { textContent: i + 1 })));
-    personas.value = String(Math.min(2, a.capacidad));
+    adultos.replaceChildren(...Array.from({ length: a.capacidad }, (_, i) => crear("option", { textContent: i + 1 })));
+    adultos.value = String(Math.min(2, a.capacidad));
+    cargarMenores(0);
     caja.hidden = false;
     pintar();
     void caja.offsetHeight; // para que la apertura arranque desde cerrada
@@ -1408,8 +1438,6 @@ function activarFicha() {
     consultar.setAttribute("aria-expanded", "false");
     consultar.setAttribute("aria-controls", "disponibilidad");
     consultar.addEventListener("click", () => disponibilidad.alternar(a, consultar));
-    const escribir = crear("a", { className: "guia-enlace", href: "#consulta", textContent: "WhatsApp" });
-    escribir.dataset.whatsapp = `¡Hola! Quería consultar por ${a.nombre}.`;
     cuerpo.replaceChildren(
       ...(a.nota ? [crear("p", { className: "ficha-nota", textContent: a.nota })] : []),
       crear(
@@ -1420,7 +1448,8 @@ function activarFicha() {
       ),
       crear("ul", { className: "ficha-datos" }, ...a.rasgos.map(([ico, texto, lectura]) => crear("li", {}, icono(ico), crear("span", { textContent: lectura ? `${texto} ${lectura}` : texto })))),
       tablaTarifas(a),
-      crear("div", { className: "ficha-acciones" }, consultar, escribir)
+      crear("p", { className: "aviso-pago" }, ...textoDePago()),
+      crear("div", { className: "ficha-acciones" }, consultar)
     );
 
     [...cuerpo.children].forEach(turno);
@@ -1527,14 +1556,27 @@ function activarBusqueda() {
       chico: `Entran hasta ${a.capacidad} huéspedes`,
     }[situacion];
     tarjeta.dataset.disp = situacion;
+    // El precio por noche ya está arriba («Desde … por noche»): acá va el total de la estadía, en grande.
     disp.replaceChildren(
       crear("strong", { textContent: titular }),
-      ...(t ? [crear("span", { textContent: t.valor })] : []),
-      ...(t?.detalle ? [crear("span", { textContent: t.detalle })] : []),
+      ...(t ? [crear("span", { className: "disp-total" }, `${nochesEnTexto(t.noches)}: `, crear("strong", { textContent: t.total }))] : []),
+      ...(t?.mixto ? [crear("small", { textContent: "Con precios de distintas temporadas." })] : []),
       ...(t?.aviso ? [crear("small", { textContent: t.aviso })] : [])
     );
     disp.hidden = false;
-    // En las tarjetas ya no va el enlace a WhatsApp: solo «Ver días libres» cuando las fechas están ocupadas.
+    // El aviso de pago va antes del botón que lleva a consultar por WhatsApp.
+    $(".tarjeta-aviso", tarjeta).hidden = situacion !== "libre" && situacion !== "consultar";
+    extra.onclick = null;
+    if (situacion === "libre" || situacion === "consultar") {
+      // Misma consulta que el botón del formulario: fechas, huéspedes, alojamiento y el precio que se vio.
+      extra.hidden = false;
+      extra.textContent = "Consultar por WhatsApp";
+      extra.className = "boton tarjeta-extra boton-ambar";
+      extra.setAttribute("aria-label", `Consultar por WhatsApp: ${a.nombre}`);
+      extra.onclick = () => abrirWhatsApp(mensajeDeConsulta(b, a), "guia", a.nombre);
+      return;
+    }
+    extra.removeAttribute("aria-label");
     extra.hidden = situacion !== "ocupado";
     if (extra.hidden) return;
     extra.textContent = "Ver días libres";
@@ -1629,6 +1671,7 @@ function activarBusqueda() {
     TARJETAS.forEach((t) => {
       delete t.dataset.disp;
       $(".tarjeta-disp", t).hidden = true;
+      $(".tarjeta-aviso", t).hidden = true;
       $(".tarjeta-extra", t).hidden = true;
     });
   };
@@ -2093,6 +2136,7 @@ async function iniciar() {
   activarPortada();
   activarResenas();
   activarTrazos();
+  activarAvisoPago();
   activarReservas();
   activarFicha();
   activarVisor();
