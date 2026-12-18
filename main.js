@@ -1991,10 +1991,10 @@ function activarMenu() {
   document.addEventListener("keydown", (e) => e.key === "Escape" && cambiar(false));
 }
 
-// La barra aparece cuando no hay otro formulario de reserva a la vista.
+// La barra aparece cuando no hay otro formulario de reserva a la vista (ni el pie, que no deja lugar para taparlo).
 function activarBarra() {
   const barra = $(".barra");
-  const formularios = [$(".reserva-portada"), $(".reserva-completa")];
+  const formularios = [$(".reserva-portada"), $(".reserva-completa"), $(".pie")];
   const aLaVista = new Set();
   const observador = new IntersectionObserver((entradas) => {
     entradas.forEach((e) => (e.isIntersecting ? aLaVista.add(e.target) : aLaVista.delete(e.target)));

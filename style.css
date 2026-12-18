@@ -688,22 +688,49 @@ input[type="date"] { cursor: pointer; }
 .preguntas details p { margin-bottom: 1.25rem; }
 
 /* ---------- Pie ---------- */
+/* El pie ocupa un 20 % de la vista: marca y datos en una fila, y el crédito abajo. */
 .pie {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 1rem;
-  padding: var(--aire) var(--margen) calc(var(--aire) + 3rem);
+  align-content: center;
+  gap: .6rem clamp(1.25rem, 4vw, 3rem);
+  min-height: 20vh;
+  min-height: 20svh;
+  padding: clamp(.7rem, 2vh, 1.25rem) var(--margen);
   background: var(--crepusculo);
   color: var(--papel);
   text-align: center;
 }
-.pie .logotipo-pie { margin: 0; font-size: min(2rem, 9vw); }
+.pie-marca { display: flex; align-items: center; justify-self: start; gap: .9rem; }
+.pie-marca img { width: auto; height: 3.25rem; }
+.pie .logotipo-pie { margin: 0; font-size: 1.6rem; }
 .logotipo-pie small { margin-top: .5em; font: 400 .4em/1.5 var(--texto); letter-spacing: .24em; }
-.pie ul a { display: inline-block; padding: .6rem .5rem; }
+.pie-datos { display: grid; justify-items: center; gap: .1rem; }
+.pie ul a { display: inline-block; padding: .35rem .5rem; }
 .pie address { font-style: normal; }
-.pie .boton { min-height: 2.5rem; margin-top: .5rem; }
-.pie ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; margin: 0; padding: 0; list-style: none; }
+.pie ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1rem; margin: 0; padding: 0; list-style: none; }
+/* Crédito: «Desarrollo de software» y el logo de Plexiweb sobre una pastilla clara, que el azul del pie se tragaría. */
+.pie-credito { grid-column: 1 / -1; max-width: none; margin: 0; padding-top: .5rem; border-top: 1px solid rgb(251 248 242 / .18); font-size: .9rem; }
+.pie-credito a { display: inline-flex; align-items: center; gap: .65rem; color: rgb(251 248 242 / .85); text-decoration: none; }
+.pie-plexiweb { display: inline-flex; align-items: center; gap: .45rem; padding: .22rem .85rem .22rem .6rem; background: var(--papel); color: #111; border-radius: 999px; font: 700 1.1rem/1 var(--texto); letter-spacing: -.01em; transition: box-shadow 160ms ease-out; }
+.pie-plexiweb img { width: auto; height: 1.5rem; }
+.pie-credito a:hover .pie-plexiweb { box-shadow: 0 0 0 3px rgb(232 158 71 / .7); }
+.costura-pie { --alto: clamp(4rem, 8vw, 6rem); }
+.costura-pie .trazo { top: calc(var(--alto) * -1); }   /* la línea queda arriba del pie, sin comerle alto */
+@media (max-width: 820px) {
+  .pie { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .5rem; padding-block: 1rem; }
+  .pie-marca { justify-self: center; gap: .65rem; }
+  .pie-marca img { height: 2.4rem; }
+  .pie .logotipo-pie { font-size: 1.15rem; }
+  .pie ul { gap: 0 .5rem; }
+  .pie ul a { padding: .4rem .35rem; font-size: .95rem; }
+  /* El crédito va a la izquierda: a la derecha queda el botón redondo del chat. */
+  .pie-credito { width: 100%; text-align: left; font-size: .85rem; }
+  .pie-credito a { gap: .5rem; }
+  .pie-plexiweb { padding: .2rem .7rem .2rem .5rem; font-size: 1rem; }
+  .pie-plexiweb img { height: 1.35rem; }
+}
 
 /* ---------- Barra fija y aviso ---------- */
 .barra {
