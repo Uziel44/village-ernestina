@@ -170,7 +170,13 @@ function actualizarTextosDeTarifas() {
   const minimos = $("[data-minimos]");
   if (minimos) {
     const frases = TEMPORADAS.map((t) => `${t.minimo} ${t.minimo === 1 ? "noche" : "noches"} en ${t.nombre.replace(/\s*\(.*\)/, "").toLowerCase()}`);
-    minimos.textContent = `Sí, para todos los alojamientos: ${unir(frases)}. Si queda disponibilidad por menos noches entre dos reservas, ese período se puede alquilar. Consultanos.`;
+    minimos.replaceChildren(
+      "Sí, para todos los ",
+      crear("a", { href: "#alojamientos", textContent: "alojamientos" }),
+      `: ${unir(frases)}. Si queda disponibilidad por menos noches entre dos reservas, ese período se puede alquilar. `,
+      crear("a", { href: "#consulta", textContent: "Consultanos" }),
+      "."
+    );
   }
 }
 
@@ -229,10 +235,30 @@ document.addEventListener("click", (evento) => {
   abrirWhatsApp(enlace.dataset.whatsapp, desde);
 });
 
-/* ---------- Selector de fechas: un solo calendario para el check-in y el check-out ---------- */
+/* ---------- Selector de fechas: un solo calendario para el ingreso y la salida ---------- */
 // Reemplaza al calendario del navegador en los campos «llegada» y «salida» (quedan de solo lectura, con su valor en ISO).
 // Se toca el día de llegada y, sin cerrarlo, el de salida. Cuando elige la salida se cierra solo.
 const CAMPO_FECHA = 'input[type="date"][name="llegada"], input[type="date"][name="salida"]';
+
+// El navegador escribe la fecha según su idioma (en inglés, mm/dd/yyyy). Para verla siempre en día/mes/año, el texto propio
+// del campo se oculta y se dibuja encima. El valor sigue siendo el de un campo de fecha (aaaa-mm-dd).
+function fechaEnEspanol(campo) {
+  const texto = crear("span", { className: "fecha-texto" });
+  texto.setAttribute("aria-hidden", "true");
+  const caja = crear("span", { className: "fecha" });
+  campo.replaceWith(caja);
+  caja.append(campo, texto);
+  const nativo = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const pintar = () => {
+    const iso = nativo.get.call(campo);
+    texto.textContent = iso ? aTexto(iso) : "dd/mm/aaaa";
+    texto.classList.toggle("vacia", !iso);
+  };
+  // Las fechas también se cargan por código (calendario propio, otros formularios): se redibuja al asignarlas.
+  Object.defineProperty(campo, "value", { get: () => nativo.get.call(campo), set: (v) => (nativo.set.call(campo, v), pintar()) });
+  campo.addEventListener("change", pintar);
+  pintar();
+}
 
 const selectorDeFechas = (() => {
   const MESES_ADELANTE = 24;
@@ -291,12 +317,12 @@ const selectorDeFechas = (() => {
       if (punta) celda.classList.add("punta");
       if (medio) celda.classList.add("medio");
       celda.setAttribute("aria-pressed", String(Boolean(punta || medio)));
-      celda.setAttribute("aria-label", `${nombreDia.format(fecha(iso))}${iso === llegada ? ", check-in" : iso === salida ? ", check-out" : ""}`);
+      celda.setAttribute("aria-label", `${nombreDia.format(fecha(iso))}${iso === llegada ? ", ingreso" : iso === salida ? ", salida" : ""}`);
       celda.disabled = iso < hoy();
       celdas.push(celda);
     }
     dias.replaceChildren(...celdas);
-    ayuda.textContent = !llegada ? "Tocá el día de check-in." : !salida ? `Check-in: ${aTexto(llegada)}. Ahora tocá el día de check-out.` : `Del ${aTexto(llegada)} al ${aTexto(salida)}.`;
+    ayuda.textContent = !llegada ? "Tocá el día de ingreso." : !salida ? `Ingreso: ${aTexto(llegada)}. Ahora tocá el día de salida.` : `Del ${aTexto(llegada)} al ${aTexto(salida)}.`;
     borrar.hidden = !llegada;
     if (foco) ($(`[data-dia="${foco}"]`, dias) ?? $("button:not(:disabled)", dias))?.focus({ preventScroll: true });
     posicionar();
@@ -340,7 +366,7 @@ const selectorDeFechas = (() => {
         dias,
         ayuda,
         crear("div", { className: "selector-pie" }, borrar, listo)));
-    dialogo.setAttribute("aria-label", "Elegir fechas de check-in y check-out");
+    dialogo.setAttribute("aria-label", "Elegir los días de ingreso y de salida");
     document.body.append(dialogo);
 
     anterior.addEventListener("click", () => { mes = sumarMeses(mes, -1); pintar(); });
@@ -871,7 +897,7 @@ function mensajeDeConsulta({ adultos, ninos, llegada, salida }, a) {
     "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
     `Adultos: ${adultos}`,
     `Menores: ${menoresEnTexto(ninos)}`,
-    ...(llegada ? [`Check-in: ${aTexto(llegada)}`, `Check-out: ${aTexto(salida)}`] : ["Fechas: a definir"]),
+    ...(llegada ? [`Día de ingreso: ${aTexto(llegada)}`, `Día de salida: ${aTexto(salida)}`] : ["Fechas: a definir"]),
     a && `Me interesa: ${a.nombre}`,
     a && !llegada && `Precio que vi en la web: desde ${pesos.format(desdeCuanto(a))} por noche`,
     t && !t.mixto && `Precio que vi en la web: ${t.valor}`,
@@ -924,7 +950,7 @@ function activarReservas() {
       const d = Object.fromEntries(new FormData(form));
       const error = $(".reserva-error", form);
 
-      if (!d.llegada || !d.salida) return (error.textContent = "Elegí las fechas de check-in y check-out.");
+      if (!d.llegada || !d.salida) return (error.textContent = "Elegí el día de ingreso y el día de salida.");
       if (d.llegada < hoy) return (error.textContent = "La llegada no puede ser una fecha pasada.");
       if (d.salida <= d.llegada) return (error.textContent = "La salida tiene que ser posterior a la llegada.");
       error.textContent = "";
@@ -935,8 +961,8 @@ function activarReservas() {
       const lineas = [
         "¡Hola! Quería consultar disponibilidad en Ernestina Village.",
         d.nombre?.trim() && `Nombre: ${d.nombre.trim()}`,
-        `Check-in: ${aTexto(d.llegada)}`,
-        `Check-out: ${aTexto(d.salida)}`,
+        `Día de ingreso: ${aTexto(d.llegada)}`,
+        `Día de salida: ${aTexto(d.salida)}`,
         `Adultos: ${d.adultos}`,
         `Menores: ${menoresEnTexto(d.ninos)}`,
         d.alojamiento && `Alojamiento: ${d.alojamiento}`,
@@ -1247,8 +1273,8 @@ function activarDisponibilidad() {
 
   const pintarResumen = () => {
     borrar.hidden = !llegada;
-    if (!llegada) ayuda.textContent = "Tocá el día de check-in.";
-    else if (!salida) ayuda.textContent = `Check-in: ${aTexto(llegada)}. Ahora tocá el día de check-out.`;
+    if (!llegada) ayuda.textContent = "Tocá el día de ingreso.";
+    else if (!salida) ayuda.textContent = `Ingreso: ${aTexto(llegada)}. Ahora tocá el día de salida.`;
     else ayuda.textContent = `Del ${aTexto(llegada)} al ${aTexto(salida)}.`;
 
     if (!salida) return resultado.replaceChildren();
@@ -1696,7 +1722,7 @@ function activarBusqueda() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData($(".reserva-portada")));
     if (d.llegada && d.salida && d.llegada >= aISO(new Date()) && d.salida > d.llegada) return buscarDisponibilidad(d);
-    $(".reserva-error", $(".reserva-portada")).textContent = "Elegí las fechas de check-in y check-out.";
+    $(".reserva-error", $(".reserva-portada")).textContent = "Elegí el día de ingreso y el día de salida.";
     cambiar();
   });
 }
@@ -1801,11 +1827,12 @@ function activarChat() {
     error.setAttribute("role", "alert");
     const sin = boton("guia-enlace", "", "Todavía no tengo fechas");
     const form = crear("form", { className: "reserva chat-form" },
-      crear("label", {}, "Check-in", llegada),
-      crear("label", {}, "Check-out", salida),
+      crear("label", {}, "Día de ingreso", llegada),
+      crear("label", {}, "Día de salida", salida),
       error,
       crear("button", { type: "submit", className: "boton boton-oliva", textContent: "Ver alojamientos" }),
       sin);
+    [llegada, salida].forEach(fechaEnEspanol);
     form.noValidate = true;
     form.addEventListener("change", () => {
       salida.min = diaSiguiente(llegada.value || hoy);
@@ -2137,6 +2164,7 @@ async function iniciar() {
   activarResenas();
   activarTrazos();
   activarAvisoPago();
+  $$(CAMPO_FECHA).forEach(fechaEnEspanol);
   activarReservas();
   activarFicha();
   activarVisor();

@@ -79,8 +79,8 @@
         <p class="portada-consulta">¿Todavía no tenés fechas? <a data-whatsapp="¡Hola! Quería hacer una consulta." href="#consulta">Escribinos por WhatsApp</a></p>
       </div>
       <form class="reserva reserva-portada" data-reserva data-buscar>
-        <label>Check-in<input type="date" name="llegada" required readonly></label>
-        <label>Check-out<input type="date" name="salida" required readonly></label>
+        <label>Día de ingreso<input type="date" name="llegada" required readonly></label>
+        <label>Día de salida<input type="date" name="salida" required readonly></label>
         <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
         <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
         <button class="boton boton-ambar" type="submit">Ver disponibilidad</button>
@@ -199,7 +199,7 @@
     <!-- Experiencias -->
     <section id="experiencias" class="seccion experiencias" aria-label="Experiencias">
       <div id="lista-experiencias" class="mosaico"></div>
-      <div class="servicios">
+      <div class="servicios" id="instalaciones">
         <h3>Instalaciones y servicios</h3>
         <ul>
           <li><svg class="ico" aria-hidden="true"><use href="#i-pool"/></svg><span>Pileta de dos niveles (30 y 140 cm)</span></li>
@@ -220,7 +220,7 @@
           <li><svg class="ico" aria-hidden="true"><use href="#i-paw"/></svg><span>Acepta mascotas</span></li>
         </ul>
         <div class="servicios-extra">
-          <div class="extra">
+          <div class="extra" id="masajes">
             <svg class="ico extra-ico" aria-hidden="true"><use href="#i-heart"/></svg>
             <h3>Masajes y profesor de pádel</h3>
             <!-- Las fotos son las de la experiencia «Masajes» del panel: las pone main.js -->
@@ -481,8 +481,8 @@
       </div>
       <form class="reserva reserva-completa" data-reserva>
         <label class="ancho">Nombre<input type="text" name="nombre" autocomplete="name" maxlength="80"></label>
-        <label>Check-in<input type="date" name="llegada" required readonly></label>
-        <label>Check-out<input type="date" name="salida" required readonly></label>
+        <label>Día de ingreso<input type="date" name="llegada" required readonly></label>
+        <label>Día de salida<input type="date" name="salida" required readonly></label>
         <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
         <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
         <label class="ancho">Alojamiento<select name="alojamiento"><option value="">Todavía no sé</option></select></label>
@@ -499,35 +499,35 @@
       <div>
         <details>
           <summary>¿Cómo reservo?</summary>
-          <p>Tocá «Ver disponibilidad» y respondé las preguntas para ver qué alojamiento te conviene. Después nos mandás las respuestas por WhatsApp y te confirmamos el precio y la disponibilidad.</p>
+          <p>Cargá los días de ingreso y salida y tocá <a href="#inicio">«Ver disponibilidad»</a>: vas a ver qué <a href="#alojamientos">alojamientos</a> están libres y cuánto sale. Después <a href="#consulta">nos consultás por WhatsApp</a> y te confirmamos el precio y la disponibilidad.</p>
         </details>
         <details>
           <summary>¿Puedo ir solo por el día?</summary>
-          <p>Sí, con el Day Pass. Es todos los días de 10 a 19 h y hay que reservar antes.</p>
+          <p>Sí, con el <a href="#day-pass">Day Pass</a>. Es todos los días de 10 a 19 h y hay que reservar antes.</p>
         </details>
         <details>
           <summary>¿Dónde están?</summary>
-          <p>En Heine 100, Villa Carlos Paz, Córdoba.</p>
+          <p>En Heine 100, Villa Carlos Paz, Córdoba. <a href="#llegar">Ver cómo llegar</a>.</p>
         </details>
         <details>
           <summary>¿A qué hora son el check-in y el check-out?</summary>
-          <p class="pendiente">A confirmar con el complejo.</p>
+          <p class="pendiente">A confirmar con el complejo. <a href="#consulta">Consultanos</a>.</p>
         </details>
         <details>
           <summary>¿Qué incluye la estadía?</summary>
-          <p>Ropa de cama y toallas, limpieza cada 3 días, wifi, estacionamiento cubierto y el uso de las instalaciones. Los masajes y el profesor de pádel se pagan aparte.</p>
+          <p>Ropa de cama y toallas, limpieza cada 3 días, wifi, estacionamiento cubierto y el uso de las <a href="#instalaciones">instalaciones</a>. Los <a href="#masajes">masajes y el profesor de pádel</a> se pagan aparte.</p>
         </details>
         <details>
           <summary>¿Hay estacionamiento cubierto?</summary>
-          <p>Sí, hay estacionamiento cubierto, un vehículo por cabaña.</p>
+          <p>Sí, hay estacionamiento cubierto, un vehículo por cabaña. <a href="#instalaciones">Ver instalaciones y servicios</a>.</p>
         </details>
         <details>
           <summary>¿Se admiten mascotas?</summary>
-          <p>Sí, se admiten mascotas.</p>
+          <p>Sí, se admiten mascotas. <a href="#alojamientos">Ver alojamientos</a>.</p>
         </details>
         <details>
           <summary>¿Hay un mínimo de noches?</summary>
-          <p data-minimos>Sí, para todos los alojamientos: 2 noches en diciembre, 4 en enero y febrero y 5 en carnaval. Si queda disponibilidad por menos noches entre dos reservas, ese período se puede alquilar. Consultanos.</p>
+          <p data-minimos>Sí, para todos los <a href="#alojamientos">alojamientos</a>: 2 noches en diciembre, 4 en enero y febrero y 5 en carnaval. Si queda disponibilidad por menos noches entre dos reservas, ese período se puede alquilar. <a href="#consulta">Consultanos</a>.</p>
         </details>
       </div>
     </section>
@@ -585,8 +585,8 @@
   <!-- Barra de reserva fija -->
   <div class="barra" inert>
     <form class="reserva reserva-barra" data-reserva data-buscar>
-      <label>Check-in<input type="date" name="llegada" required readonly></label>
-      <label>Check-out<input type="date" name="salida" required readonly></label>
+      <label>Día de ingreso<input type="date" name="llegada" required readonly></label>
+      <label>Día de salida<input type="date" name="salida" required readonly></label>
       <label>Adultos<select name="adultos"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
       <label>Menores<select name="ninos"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">+7</option></select></label>
       <button class="boton boton-ambar" type="submit">Ver disponibilidad</button>

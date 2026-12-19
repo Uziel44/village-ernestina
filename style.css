@@ -211,6 +211,12 @@ html.quieta .trazo path, html.quieta .costura .trazo path { animation: none; str
   border-radius: 10px;
 }
 input[type="date"] { cursor: pointer; }
+/* La fecha se muestra en día/mes/año (ver fechaEnEspanol): el texto del navegador se oculta y va uno propio encima. */
+.fecha { position: relative; display: block; min-width: 0; }
+.fecha input[type="date"] { color: transparent; }
+.fecha input[type="date"]::-webkit-datetime-edit { visibility: hidden; }
+.fecha-texto { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: .7rem; border: 1px solid transparent; font: 400 1rem var(--texto); white-space: nowrap; overflow: hidden; color: var(--oliva-hondo); pointer-events: none; }
+.fecha-texto.vacia { color: #6f6b5c; }
 .reserva-error { grid-column: 1 / -1; margin: 0; color: #9c2f14; font-weight: 600; }
 .reserva-error:empty { display: none; }
 
@@ -686,6 +692,7 @@ input[type="date"] { cursor: pointer; }
 .preguntas details { border-bottom: 1px solid #c9bda6; }
 .preguntas summary { padding: 1rem 0; font-weight: 700; font-size: 1.15rem; cursor: pointer; }
 .preguntas details p { margin-bottom: 1.25rem; }
+.preguntas details p a { color: var(--oliva); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 
 /* ---------- Pie ---------- */
 /* El pie ocupa un 20 % de la vista: marca y datos en una fila, y el crédito abajo. */
@@ -919,6 +926,7 @@ html:has(.visor[open], .chat[open]) { overflow: hidden; }
   .reserva-portada { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .5rem; margin-bottom: 2rem; padding: .6rem .65rem .65rem; border-radius: 18px; }
   .reserva-portada label, .reserva-portada label:has([type="date"]) { grid-column: auto; gap: .1rem; font-size: .8rem; }
   .reserva-portada input, .reserva-portada select { min-height: 2.75rem; padding: .2rem .4rem; }
+  .reserva-portada .fecha-texto { padding-inline: .4rem; }
   .reserva-portada .boton { min-height: 2.75rem; padding-block: .35rem; }
 }
 
